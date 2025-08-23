@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { Link2, Upload, Info } from "lucide-react";
+import { Link2 } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
@@ -14,7 +14,6 @@ export default function ArticleAnalyzer() {
   const [url, setUrl] = useState("");
   const [keywords, setKeywords] = useState<string[]>([]);
   const [result, setResult] = useState<AnalysisResult | null>(null);
-  const [showSOPHelper, setShowSOPHelper] = useState(false);
   const { toast } = useToast();
   const queryClient = useQueryClient();
 
@@ -145,28 +144,6 @@ export default function ArticleAnalyzer() {
           </div>
         </div>
 
-        {/* Optional SOP Upload */}
-        <div className="bg-gray-50 rounded-2xl p-6 border border-gray-200" data-testid="sop-upload">
-          <div className="flex items-center justify-between mb-3">
-            <h4 className="text-md font-medium text-gray-700 flex items-center gap-2">
-              <Upload className="text-gray-500 w-4 h-4" />
-              Optional: Upload Report Template/SOP
-            </h4>
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={() => setShowSOPHelper(!showSOPHelper)}
-              className="text-purple-primary hover:text-purple-600"
-              data-testid="button-sop-helper"
-            >
-              <Info className="w-4 h-4" />
-            </Button>
-          </div>
-          <div className="border-2 border-dashed border-gray-300 rounded-xl p-4 text-center hover:border-purple-primary hover:bg-purple-50 transition-colors cursor-pointer">
-            <Upload className="text-gray-400 text-2xl mb-2 mx-auto" />
-            <p className="text-gray-600 text-sm">Drop files here or click to browse</p>
-          </div>
-        </div>
       </div>
 
       {/* Results Section */}
@@ -180,37 +157,6 @@ export default function ArticleAnalyzer() {
         </div>
       </div>
 
-      {/* SOP Helper Panel */}
-      {showSOPHelper && (
-        <div className="fixed right-4 top-20 w-80 bg-white border border-gray-200 rounded-2xl shadow-xl z-40 p-6" data-testid="sop-helper">
-          <div className="flex items-center justify-between mb-4">
-            <h3 className="text-lg font-semibold text-charcoal flex items-center gap-2">
-              <Info className="text-purple-primary" />
-              SOP Guidelines
-            </h3>
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={() => setShowSOPHelper(false)}
-              className="text-gray-400 hover:text-gray-600"
-              data-testid="button-close-sop"
-            >
-              ✕
-            </Button>
-          </div>
-          <div className="space-y-3 text-sm text-gray-600">
-            <p><strong>Report Structure:</strong></p>
-            <ul className="list-disc list-inside space-y-1 text-xs">
-              <li>Media Source (Bold)</li>
-              <li>Headline (Italic)</li>
-              <li>Publication Date</li>
-              <li>Keyword Relevance Summary</li>
-            </ul>
-            <p><strong>Format:</strong> Calibri, 11pt font</p>
-            <p><strong>Breakout boxes</strong> for key terms when mentioned 3+ times</p>
-          </div>
-        </div>
-      )}
     </div>
   );
 }
