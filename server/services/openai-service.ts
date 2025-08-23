@@ -1,8 +1,18 @@
 import OpenAI from "openai";
 
 // the newest OpenAI model is "gpt-4o" which was released May 13, 2024. do not change this unless explicitly requested by the user
+const apiKey = process.env.OPENAI_API_KEY || "";
+
+if (!apiKey) {
+  console.error("OPENAI_API_KEY environment variable is not set");
+} else if (!apiKey.startsWith('sk-')) {
+  console.error("OPENAI_API_KEY does not appear to be a valid format (should start with 'sk-')");
+} else {
+  console.log("OpenAI API key found with format:", apiKey.substring(0, 10) + "...");
+}
+
 const openai = new OpenAI({ 
-  apiKey: process.env.OPENAI_API_KEY || process.env.OPENAI_API_KEY_ENV_VAR || ""
+  apiKey: apiKey
 });
 
 export class OpenAIService {
