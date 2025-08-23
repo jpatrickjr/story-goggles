@@ -94,7 +94,7 @@ export default function AnalysisResults({ result, loading, onExport }: AnalysisR
           {/* Source and Headline */}
           <div className="mb-3">
             {result.metadata.source && (
-              <div className="flex items-center justify-between group mb-1" data-testid="result-source-container">
+              <div className="flex items-center gap-2 mb-1" data-testid="result-source-container">
                 <div className="text-sm font-medium text-charcoal" data-testid="result-source">
                   {result.metadata.source}
                 </div>
@@ -114,15 +114,15 @@ export default function AnalysisResults({ result, loading, onExport }: AnalysisR
               </div>
             )}
             {result.metadata.headline && (
-              <div className="flex items-start justify-between group mb-2" data-testid="result-headline-container">
-                <div className="text-sm italic text-gray-700 flex-1 pr-2" data-testid="result-headline">
+              <div className="flex items-start gap-2 mb-2" data-testid="result-headline-container">
+                <div className="text-sm italic text-gray-700" data-testid="result-headline">
                   {result.metadata.headline}
                 </div>
                 <Button
                   variant="ghost"
                   size="sm"
                   onClick={() => copyToClipboard(result.metadata.headline!, 'headline')}
-                  className="p-1 h-6 w-6 flex-shrink-0 hover:bg-purple-50"
+                  className="p-1 h-6 w-6 hover:bg-purple-50 mt-[-2px]"
                   data-testid="button-copy-headline"
                 >
                   {copiedHeadline ? (
