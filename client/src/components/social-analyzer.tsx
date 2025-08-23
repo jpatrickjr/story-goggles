@@ -163,9 +163,9 @@ export default function SocialAnalyzer() {
   };
 
   return (
-    <div className="grid lg:grid-cols-3 gap-8">
+    <div className="max-w-4xl mx-auto space-y-8">
       {/* Input Section */}
-      <div className="lg:col-span-2 space-y-6">
+      <div className="space-y-6">
         {/* Keywords Input */}
         <KeywordManager
           keywords={keywords}
@@ -264,15 +264,11 @@ export default function SocialAnalyzer() {
       </div>
 
       {/* Results Section */}
-      <div className="lg:col-span-1">
-        <div className="sticky top-24">
-          <AnalysisResults
-            result={result}
-            loading={analyzeMutation.isPending}
-            onExport={handleExport}
-          />
-        </div>
-      </div>
+      <AnalysisResults
+        result={result}
+        loading={analyzeMutation.isPending}
+        onExport={handleExport}
+      />
     </div>
   );
 }
