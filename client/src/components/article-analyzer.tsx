@@ -114,9 +114,9 @@ export default function ArticleAnalyzer() {
   };
 
   return (
-    <div className="grid lg:grid-cols-3 gap-8">
+    <div className="max-w-4xl mx-auto space-y-8">
       {/* Input Section */}
-      <div className="lg:col-span-2 space-y-6">
+      <div className="space-y-6">
         {/* 1. Article URL Input */}
         <div className="bg-white rounded-2xl border border-gray-200 p-6 shadow-sm" data-testid="article-url-input">
           <h3 className="text-lg font-semibold text-charcoal mb-4 flex items-center gap-2">
@@ -186,18 +186,15 @@ export default function ArticleAnalyzer() {
             </div>
           </Button>
         </div>
-
       </div>
 
       {/* Results Section */}
-      <div className="lg:col-span-1">
-        <div className="sticky top-24">
-          <AnalysisResults
-            result={result}
-            loading={analyzeMutation.isPending}
-            onExport={handleExport}
-          />
-        </div>
+      <div>
+        <AnalysisResults
+          result={result}
+          loading={analyzeMutation.isPending}
+          onExport={handleExport}
+        />
       </div>
 
     </div>
