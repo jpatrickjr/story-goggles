@@ -1,0 +1,165 @@
+import { Download, ExternalLink, Star } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import type { AnalysisResult } from "@shared/schema";
+
+interface AnalysisResultsProps {
+  result: AnalysisResult | null;
+  loading: boolean;
+  onExport?: () => void;
+}
+
+export default function AnalysisResults({ result, loading, onExport }: AnalysisResultsProps) {
+  if (loading) {
+    return (
+      <div className="bg-white rounded-2xl border border-gray-200 p-6 shadow-sm" data-testid="analysis-loading">
+        <div className="animate-pulse">
+          <div className="h-6 bg-gray-200 rounded w-1/2 mb-4"></div>
+          <div className="space-y-3">
+            <div className="h-4 bg-gray-200 rounded"></div>
+            <div className="h-4 bg-gray-200 rounded w-3/4"></div>
+            <div className="h-20 bg-gray-200 rounded"></div>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (!result) {
+    return (
+      <div className="bg-white rounded-2xl border border-gray-200 p-6 shadow-sm" data-testid="analysis-empty">
+        <h3 className="text-lg font-semibold text-charcoal mb-4 flex items-center gap-2">
+          📊 Analysis Results
+        </h3>
+        <div className="text-center text-gray-400 py-8">
+          <div className="text-4xl mb-4">🔍</div>
+          <p className="text-sm">Enter content to begin analysis</p>
+        </div>
+      </div>
+    );
+  }
+
+  const formatDate = (dateString?: string) => {
+    if (!dateString) return 'Date not available';
+    try {
+      return new Date(dateString).toLocaleDateString('en-US', {
+        year: 'numeric',
+        month: 'long',
+        day: 'numeric'
+      });
+    } catch {
+      return dateString;
+    }
+  };
+
+  return (
+    <div className="bg-white rounded-2xl border border-gray-200 p-6 shadow-sm" data-testid="analysis-results">
+      <h3 className="text-lg font-semibold text-charcoal mb-4 flex items-center gap-2">
+        📊 Analysis Results
+      </h3>
+
+      <div className="space-y-4">
+        {/* Result Card */}
+        <div className="border border-gray-100 rounded-xl p-4" data-testid="result-card">
+          {/* Source and Headline */}
+          <div className="mb-3">
+            {result.metadata.source && (
+              <div className="text-sm font-medium text-charcoal mb-1" data-testid="result-source">
+                {result.metadata.source}
+              </div>
+            )}
+            {result.metadata.headline && (
+              <div className="text-sm italic text-gray-700 mb-2" data-testid="result-headline">
+                {result.metadata.headline}
+              </div>
+            )}
+            {result.metadata.date && (
+              <div className="text-xs text-gray-500 mb-3" data-testid="result-date">
+                {formatDate(result.metadata.date)}
+              </div>
+            )}
+          </div>
+
+          {/* Summary */}
+          {result.summary && (
+            <div className="bg-blue-50 border border-blue-200 rounded-lg p-3 mb-3" data-testid="result-summary">
+              <h4 className="text-xs font-medium text-blue-700 mb-1">SUMMARY</h4>
+              <p className="text-sm text-gray-700">{result.summary}</p>
+            </div>
+          )}
+
+          {/* Keyword Matches */}
+          <div className="space-y-2 mb-4" data-testid="keyword-matches">
+            {result.keywordMatches.map((match, index) => (
+              <div
+                key={index}
+                className={`rounded-lg p-3 border ${
+                  match.found
+                    ? 'bg-green-50 border-green-200'
+                    : 'bg-red-50 border-red-200'
+                }`}
+                data-testid={`keyword-match-${index}`}
+              >
+                <div className={`text-xs font-medium mb-1 ${
+                  match.found ? 'text-green-600' : 'text-red-600'
+                }`}>
+                  {match.found ? '✓' : '✗'} {match.keyword.toUpperCase()}
+                  {match.mentions > 0 && ` (${match.mentions} mentions)`}
+                </div>
+                {match.relevancySummary && (
+                  <p className="text-xs text-gray-600">{match.relevancySummary}</p>
+                )}
+              </div>
+            ))}
+          </div>
+
+          {/* Source Link */}
+          {result.sourceUrl && (
+            <div className="mb-4">
+              <a
+                href={result.sourceUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-purple-primary hover:text-purple-600 text-sm font-medium flex items-center gap-1"
+                data-testid="link-original"
+              >
+                <ExternalLink className="w-3 h-3" />
+                View original {result.type === 'social' ? 'post' : 'article'}
+              </a>
+            </div>
+          )}
+
+          {/* Export Button */}
+          <div className="pt-4 border-t border-gray-100">
+            <Button
+              variant="outline"
+              className="w-full bg-gray-100 hover:bg-gray-200 text-gray-700 font-medium py-2 px-4 rounded-lg transition-colors text-sm"
+              onClick={onExport}
+              data-testid="button-export"
+            >
+              <Download className="w-4 h-4 mr-2" />
+              Export Report
+            </Button>
+          </div>
+        </div>
+
+        {/* Breakout Boxes */}
+        {result.breakoutBoxes.map((box, index) => (
+          <div
+            key={index}
+            className="bg-yellow-50 border border-yellow-200 rounded-xl p-4"
+            data-testid={`breakout-box-${index}`}
+          >
+            <h4 className="text-sm font-medium text-yellow-800 mb-2 flex items-center gap-1">
+              <Star className="w-4 h-4" />
+              Breakout Box: {box.keyword}
+            </h4>
+            <p className="text-xs text-yellow-700">
+              {box.description} ({box.mentions} mentions)
+            </p>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}

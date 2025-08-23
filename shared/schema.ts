@@ -1,0 +1,71 @@
+import { sql } from "drizzle-orm";
+import { pgTable, text, varchar, integer, timestamp, json } from "drizzle-orm/pg-core";
+import { createInsertSchema } from "drizzle-zod";
+import { z } from "zod";
+
+export const analysisResults = pgTable("analysis_results", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  type: text("type").notNull(), // 'article' or 'social'
+  sourceUrl: text("source_url"),
+  content: json("content"), // Parsed content
+  keywords: json("keywords"), // Array of keywords searched
+  matches: json("matches"), // Keyword matches and relevancy
+  summary: text("summary"),
+  metadata: json("metadata"), // Source, headline, date, etc.
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+export const usageCounters = pgTable("usage_counters", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  toolType: text("tool_type").notNull(), // 'article' or 'social'
+  count: integer("count").default(0),
+  lastUpdated: timestamp("last_updated").defaultNow(),
+});
+
+// Analysis request schemas
+export const analyzeArticleSchema = z.object({
+  url: z.string().url(),
+  keywords: z.array(z.string()).min(1),
+});
+
+export const analyzeSocialSchema = z.object({
+  url: z.string().url().optional(),
+  imageBase64: z.string().optional(),
+  keywords: z.array(z.string()).min(1),
+}).refine(data => data.url || data.imageBase64, {
+  message: "Either URL or image is required",
+});
+
+// Response types
+export const keywordMatchSchema = z.object({
+  keyword: z.string(),
+  found: z.boolean(),
+  relevancySummary: z.string().optional(),
+  mentions: z.number().default(0),
+});
+
+export const analysisResultSchema = z.object({
+  id: z.string(),
+  type: z.enum(['article', 'social']),
+  sourceUrl: z.string().optional(),
+  metadata: z.object({
+    source: z.string().optional(),
+    headline: z.string().optional(),
+    date: z.string().optional(),
+    platform: z.string().optional(),
+  }),
+  summary: z.string(),
+  keywordMatches: z.array(keywordMatchSchema),
+  breakoutBoxes: z.array(z.object({
+    keyword: z.string(),
+    description: z.string(),
+    mentions: z.number(),
+  })),
+});
+
+export type InsertAnalysisResult = z.infer<typeof analyzeArticleSchema | typeof analyzeSocialSchema>;
+export type AnalysisResult = z.infer<typeof analysisResultSchema>;
+export type KeywordMatch = z.infer<typeof keywordMatchSchema>;
+
+export type AnalyzeArticleRequest = z.infer<typeof analyzeArticleSchema>;
+export type AnalyzeSocialRequest = z.infer<typeof analyzeSocialSchema>;

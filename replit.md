@@ -1,0 +1,98 @@
+# Overview
+
+StoryGoggles is a public-facing social listening analysis tool designed for communication, marketing, and product analysts. The application provides two main analysis modules: an Article Analyzer that processes news articles for keyword relevance and a Social Post Snapshot Tool that analyzes social media content. The tool operates without login requirements and tracks usage through page-specific counters.
+
+The application is built as a full-stack TypeScript project with a React frontend and Express.js backend, utilizing modern web technologies including Drizzle ORM for database operations, shadcn/ui components for the interface, and OpenAI for AI-powered content analysis.
+
+# User Preferences
+
+Preferred communication style: Simple, everyday language.
+
+# System Architecture
+
+## Frontend Architecture
+The frontend is built using **React with TypeScript** and follows a component-based architecture:
+- **Routing**: Uses Wouter for lightweight client-side routing
+- **State Management**: Leverages TanStack React Query for server state management and caching
+- **UI Framework**: Built on shadcn/ui components with Radix UI primitives for accessibility
+- **Styling**: Uses Tailwind CSS with custom CSS variables for theming
+- **Build Tool**: Vite handles development and production builds
+
+The frontend structure separates concerns into:
+- **Components**: Reusable UI components including analysis forms, results display, and keyword management
+- **Pages**: Route-level components for different application views
+- **Hooks**: Custom React hooks for toast notifications and mobile detection
+- **Library utilities**: Helper functions for API requests and styling
+
+## Backend Architecture
+The backend implements a **RESTful API** using Express.js with TypeScript:
+- **Server Framework**: Express.js with middleware for JSON parsing, CORS, and request logging
+- **Database Layer**: Drizzle ORM with PostgreSQL for data persistence
+- **Service Layer**: Modular services for analysis, scraping, and AI processing
+- **Storage Abstraction**: Interface-based storage layer supporting both in-memory and database implementations
+
+Key services include:
+- **Analysis Service**: Orchestrates article and social media analysis workflows
+- **Scraper Service**: Handles web scraping for article content extraction
+- **OpenAI Service**: Manages AI-powered text analysis and keyword relevance detection
+
+## Data Storage Solutions
+The application uses **PostgreSQL** as the primary database with Drizzle ORM for type-safe database operations:
+- **Schema Definition**: Centralized schema definitions in TypeScript with Zod validation
+- **Tables**: 
+  - `analysis_results`: Stores processed analysis data with metadata
+  - `usage_counters`: Tracks tool usage statistics
+- **Migrations**: Database schema changes managed through Drizzle Kit
+- **Fallback Storage**: In-memory storage implementation for development and testing
+
+## Authentication and Authorization
+The application operates as a **public tool without authentication requirements**:
+- No user accounts or login system
+- Usage tracking based on tool interactions rather than user sessions
+- Open access to all analysis features
+
+## Analysis Workflow
+The system processes two types of content through distinct workflows:
+
+**Article Analysis**:
+1. URL validation and content scraping
+2. Keyword matching against article text, headings, and metadata
+3. AI-powered relevance analysis for each keyword match
+4. Generation of summary and breakout box recommendations
+5. Usage counter incrementation and result storage
+
+**Social Media Analysis**:
+1. Content extraction from URLs or uploaded images
+2. Text summarization under 25 words
+3. Keyword matching with context detection
+4. Platform identification and source linking
+5. Result formatting and storage
+
+# External Dependencies
+
+## Database Services
+- **Neon Database**: PostgreSQL hosting service for production data storage
+- **Drizzle ORM**: Type-safe database toolkit for schema management and queries
+
+## AI and Analysis Services
+- **OpenAI API**: Provides GPT-4o for content analysis, summarization, and keyword relevance detection
+- **JSDOM**: Server-side DOM manipulation for web scraping and content extraction
+
+## UI and Styling
+- **shadcn/ui**: Component library built on Radix UI primitives
+- **Radix UI**: Unstyled, accessible UI components
+- **Tailwind CSS**: Utility-first CSS framework for styling
+- **Lucide React**: Icon library for UI elements
+
+## Development and Build Tools
+- **Vite**: Frontend build tool and development server
+- **TypeScript**: Type system for JavaScript
+- **ESBuild**: JavaScript bundler for production builds
+- **TanStack React Query**: Data fetching and caching library
+
+## Web Scraping and Processing
+- **node-html-parser**: HTML parsing for content extraction
+- **date-fns**: Date manipulation and formatting utilities
+- **Zod**: Schema validation library for runtime type checking
+
+The application integrates with external services primarily through the OpenAI API for AI-powered analysis and Neon for database hosting, while maintaining flexibility for future integrations with social media platforms and content management systems.

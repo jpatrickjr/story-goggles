@@ -1,0 +1,125 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --background: hsl(0 0% 100%);
+  --foreground: hsl(29 16% 11%);
+  --card: hsl(210 11% 97%);
+  --card-foreground: hsl(29 16% 11%);
+  --popover: hsl(0 0% 100%);
+  --popover-foreground: hsl(29 16% 11%);
+  --primary: hsl(260 73% 60%);
+  --primary-foreground: hsl(0 0% 100%);
+  --secondary: hsl(29 16% 11%);
+  --secondary-foreground: hsl(0 0% 100%);
+  --muted: hsl(210 11% 96%);
+  --muted-foreground: hsl(29 16% 11%);
+  --accent: hsl(260 19% 87%);
+  --accent-foreground: hsl(260 73% 60%);
+  --destructive: hsl(0 84% 60%);
+  --destructive-foreground: hsl(0 0% 100%);
+  --border: hsl(214 32% 91%);
+  --input: hsl(200 23% 97%);
+  --ring: hsl(260 73% 60%);
+  --chart-1: hsl(260 73% 60%);
+  --chart-2: hsl(159 100% 36%);
+  --chart-3: hsl(42 93% 56%);
+  --chart-4: hsl(147 79% 42%);
+  --chart-5: hsl(341 75% 51%);
+  --sidebar: hsl(210 11% 97%);
+  --sidebar-foreground: hsl(29 16% 11%);
+  --sidebar-primary: hsl(260 73% 60%);
+  --sidebar-primary-foreground: hsl(0 0% 100%);
+  --sidebar-accent: hsl(260 19% 87%);
+  --sidebar-accent-foreground: hsl(260 73% 60%);
+  --sidebar-border: hsl(205 25% 91%);
+  --sidebar-ring: hsl(260 73% 60%);
+  
+  /* StoryGoggles Custom Colors */
+  --purple-primary: hsl(260 73% 60%);
+  --lavender-accent: hsl(260 19% 87%);
+  --mist-gray: hsl(210 11% 96%);
+  --charcoal: hsl(29 16% 11%);
+  
+  --font-sans: 'Calibri', 'Inter', system-ui, sans-serif;
+  --font-serif: Georgia, serif;
+  --font-mono: Menlo, monospace;
+  --radius: 0.75rem;
+}
+
+.dark {
+  --background: hsl(0 0% 0%);
+  --foreground: hsl(200 7% 91%);
+  --card: hsl(228 10% 10%);
+  --card-foreground: hsl(0 0% 85%);
+  --popover: hsl(0 0% 0%);
+  --popover-foreground: hsl(200 7% 91%);
+  --primary: hsl(260 73% 60%);
+  --primary-foreground: hsl(0 0% 100%);
+  --secondary: hsl(195 15% 95%);
+  --secondary-foreground: hsl(29 16% 11%);
+  --muted: hsl(0 0% 9%);
+  --muted-foreground: hsl(210 3% 46%);
+  --accent: hsl(206 70% 8%);
+  --accent-foreground: hsl(260 73% 60%);
+  --destructive: hsl(0 84% 60%);
+  --destructive-foreground: hsl(0 0% 100%);
+  --border: hsl(210 5% 15%);
+  --input: hsl(208 28% 18%);
+  --ring: hsl(260 73% 60%);
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply font-sans antialiased bg-background text-foreground;
+  }
+}
+
+@layer utilities {
+  .font-calibri {
+    font-family: 'Calibri', 'Inter', system-ui, sans-serif;
+  }
+  
+  .gradient-purple {
+    background: linear-gradient(135deg, hsl(260 73% 60%) 0%, hsl(273 59% 68%) 100%);
+  }
+  
+  .shadow-purple {
+    box-shadow: 0 4px 14px 0 hsla(260 73% 60% / 0.15);
+  }
+  
+  .border-purple-focus {
+    border-color: hsl(260 73% 60%);
+    box-shadow: 0 0 0 3px hsla(260 73% 60% / 0.1);
+  }
+  
+  .text-purple-primary {
+    color: hsl(260 73% 60%);
+  }
+  
+  .bg-purple-primary {
+    background-color: hsl(260 73% 60%);
+  }
+  
+  .text-lavender-accent {
+    color: hsl(260 19% 87%);
+  }
+  
+  .bg-lavender-accent {
+    background-color: hsl(260 19% 87%);
+  }
+  
+  .text-charcoal {
+    color: hsl(29 16% 11%);
+  }
+  
+  .bg-mist-gray {
+    background-color: hsl(210 11% 96%);
+  }
+}

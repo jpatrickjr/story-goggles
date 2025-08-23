@@ -1,0 +1,102 @@
+import { useState } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { Eye } from "lucide-react";
+import ArticleAnalyzer from "@/components/article-analyzer";
+import SocialAnalyzer from "@/components/social-analyzer";
+import { Button } from "@/components/ui/button";
+
+export default function Home() {
+  const [activeTab, setActiveTab] = useState<'article' | 'social'>('article');
+
+  // Fetch usage counters
+  const { data: counters } = useQuery<{ article: number; social: number }>({
+    queryKey: ['/api/counters'],
+  });
+
+  return (
+    <div className="min-h-screen bg-white font-calibri">
+      {/* Header */}
+      <header className="bg-white border-b border-gray-100 sticky top-0 z-50" data-testid="header">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="flex items-center justify-between h-16">
+            <div className="flex items-center space-x-3">
+              <div className="w-10 h-10 gradient-purple rounded-xl flex items-center justify-center">
+                <Eye className="text-white text-lg" data-testid="logo-icon" />
+              </div>
+              <h1 className="text-2xl font-bold text-charcoal" data-testid="app-title">StoryGoggles</h1>
+            </div>
+            <nav className="flex space-x-8">
+              <a href="#" className="text-gray-600 hover:text-purple-primary transition-colors" data-testid="link-help">Help</a>
+              <a href="#" className="text-gray-600 hover:text-purple-primary transition-colors" data-testid="link-about">About</a>
+            </nav>
+          </div>
+        </div>
+      </header>
+
+      {/* Main Content */}
+      <main className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        {/* Tool Tabs */}
+        <div className="mb-8" data-testid="tool-tabs">
+          <div className="border-b border-gray-200">
+            <nav className="-mb-px flex space-x-8">
+              <Button
+                variant="ghost"
+                className={`py-4 px-1 border-b-2 font-medium text-sm flex items-center gap-2 ${
+                  activeTab === 'article'
+                    ? 'border-purple-primary text-purple-primary'
+                    : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
+                }`}
+                onClick={() => setActiveTab('article')}
+                data-testid="tab-article"
+              >
+                📰 Article Analyzer
+                <span className={`text-xs px-2 py-1 rounded-full text-white ${
+                  activeTab === 'article' ? 'bg-purple-primary' : 'bg-gray-400'
+                }`} data-testid="counter-article">
+                  {counters?.article || 0}
+                </span>
+              </Button>
+              <Button
+                variant="ghost"
+                className={`py-4 px-1 border-b-2 font-medium text-sm flex items-center gap-2 ${
+                  activeTab === 'social'
+                    ? 'border-purple-primary text-purple-primary'
+                    : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
+                }`}
+                onClick={() => setActiveTab('social')}
+                data-testid="tab-social"
+              >
+                📸 Social Post Snapshot
+                <span className={`text-xs px-2 py-1 rounded-full text-white ${
+                  activeTab === 'social' ? 'bg-purple-primary' : 'bg-gray-400'
+                }`} data-testid="counter-social">
+                  {counters?.social || 0}
+                </span>
+              </Button>
+            </nav>
+          </div>
+        </div>
+
+        {/* Tool Content */}
+        {activeTab === 'article' ? <ArticleAnalyzer /> : <SocialAnalyzer />}
+      </main>
+
+      {/* Footer */}
+      <footer className="bg-mist-gray border-t border-gray-100 mt-16" data-testid="footer">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center space-x-3">
+              <div className="w-8 h-8 gradient-purple rounded-lg flex items-center justify-center">
+                <Eye className="text-white text-sm" />
+              </div>
+              <span className="text-charcoal font-medium">StoryGoggles</span>
+            </div>
+            <div className="text-sm text-gray-600">
+              Free social listening analysis tool for communication professionals
+            </div>
+          </div>
+        </div>
+      </footer>
+    </div>
+  );
+}

@@ -1,0 +1,87 @@
+import { useState } from "react";
+import { X, Plus } from "lucide-react";
+import { Input } from "@/components/ui/input";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+
+interface KeywordManagerProps {
+  keywords: string[];
+  onKeywordsChange: (keywords: string[]) => void;
+  placeholder?: string;
+}
+
+export default function KeywordManager({ keywords, onKeywordsChange, placeholder = "Enter keywords..." }: KeywordManagerProps) {
+  const [inputValue, setInputValue] = useState("");
+
+  const addKeyword = () => {
+    const trimmed = inputValue.trim();
+    if (trimmed && !keywords.includes(trimmed)) {
+      onKeywordsChange([...keywords, trimmed]);
+      setInputValue("");
+    }
+  };
+
+  const removeKeyword = (keyword: string) => {
+    onKeywordsChange(keywords.filter(k => k !== keyword));
+  };
+
+  const handleKeyPress = (e: React.KeyboardEvent) => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      addKeyword();
+    }
+  };
+
+  return (
+    <div className="bg-mist-gray rounded-2xl p-6" data-testid="keyword-manager">
+      <h3 className="text-lg font-semibold text-charcoal mb-4 flex items-center gap-2">
+        🏷️ Keywords to Track
+      </h3>
+      <div className="space-y-3">
+        <div className="flex gap-2">
+          <Input
+            type="text"
+            placeholder={placeholder}
+            value={inputValue}
+            onChange={(e) => setInputValue(e.target.value)}
+            onKeyPress={handleKeyPress}
+            className="flex-1 px-4 py-3 border border-gray-200 rounded-xl focus:border-purple-focus focus:ring-0 text-gray-900 placeholder-gray-500"
+            data-testid="input-keyword"
+          />
+          <Button
+            onClick={addKeyword}
+            disabled={!inputValue.trim()}
+            className="bg-purple-primary hover:bg-purple-600 text-white px-4"
+            data-testid="button-add-keyword"
+          >
+            <Plus className="w-4 h-4" />
+          </Button>
+        </div>
+        
+        <div className="flex flex-wrap gap-2" data-testid="keywords-list">
+          {keywords.map((keyword, index) => (
+            <Badge
+              key={index}
+              variant="secondary"
+              className="bg-lavender-accent text-purple-primary px-3 py-1 rounded-full text-sm flex items-center gap-1"
+              data-testid={`keyword-${index}`}
+            >
+              {keyword}
+              <button
+                onClick={() => removeKeyword(keyword)}
+                className="ml-1 hover:bg-purple-primary hover:text-white rounded-full p-0.5 transition-colors"
+                data-testid={`button-remove-keyword-${index}`}
+              >
+                <X className="w-3 h-3" />
+              </button>
+            </Badge>
+          ))}
+        </div>
+        
+        {keywords.length === 0 && (
+          <p className="text-sm text-gray-500 italic">Add keywords to start tracking mentions</p>
+        )}
+      </div>
+    </div>
+  );
+}
