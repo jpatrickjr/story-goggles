@@ -22,6 +22,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const validatedData = analyzeArticleSchema.parse(req.body);
       const result = await analysisService.analyzeArticle(
         validatedData.url,
+        validatedData.manualContent,
         validatedData.keywords,
         validatedData.specialEnabled,
         validatedData.specialTerms

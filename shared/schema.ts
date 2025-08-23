@@ -24,10 +24,22 @@ export const usageCounters = pgTable("usage_counters", {
 
 // Analysis request schemas
 export const analyzeArticleSchema = z.object({
-  url: z.string().url(),
+  // URL-based analysis
+  url: z.string().url().optional(),
+  
+  // Manual input analysis
+  manualContent: z.object({
+    headline: z.string().min(1),
+    source: z.string().min(1),
+    date: z.string().optional(),
+    content: z.string().min(10),
+  }).optional(),
+  
   keywords: z.array(z.string()).min(1),
   specialEnabled: z.boolean().optional(),
   specialTerms: z.array(z.string()).optional(),
+}).refine(data => data.url || data.manualContent, {
+  message: "Either URL or manual content is required",
 });
 
 export const analyzeSocialSchema = z.object({

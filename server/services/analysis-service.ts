@@ -33,22 +33,44 @@ function highlightTerm(term: string, text: string): string {
 
 export class AnalysisService {
   async analyzeArticle(
-    url: string, 
+    url: string | undefined, 
+    manualContent: { headline: string; source: string; date?: string; content: string } | undefined,
     keywords: string[], 
     specialEnabled?: boolean, 
     specialTerms?: string[]
   ): Promise<AnalysisResult> {
-    // Scrape the article
-    const article = await scraperService.scrapeArticle(url);
+    let articleContent: string;
+    let metadata: { source: string; headline: string; date?: string };
+    
+    if (url) {
+      // URL-based analysis
+      const article = await scraperService.scrapeArticle(url);
+      articleContent = article.content;
+      metadata = {
+        source: article.source,
+        headline: article.headline,
+        date: article.date || undefined,
+      };
+    } else if (manualContent) {
+      // Manual content analysis
+      articleContent = manualContent.content;
+      metadata = {
+        source: manualContent.source,
+        headline: manualContent.headline,
+        date: manualContent.date || undefined,
+      };
+    } else {
+      throw new Error('Either URL or manual content must be provided');
+    }
     
     // Analyze keywords
-    const keywordMatches = await openAIService.analyzeKeywordRelevance(article.content, keywords);
+    const keywordMatches = await openAIService.analyzeKeywordRelevance(articleContent, keywords);
     
     // Generate summary
-    const summary = await openAIService.summarizeText(article.content, 100);
+    const summary = await openAIService.summarizeText(articleContent, 100);
     
     // Identify breakout boxes
-    const breakoutBoxes = await openAIService.identifyBreakoutBoxes(article.content, keywordMatches);
+    const breakoutBoxes = await openAIService.identifyBreakoutBoxes(articleContent, keywordMatches);
     
     // Process Special Breakouts if enabled
     let specialBreakouts = undefined;
@@ -57,7 +79,7 @@ export class AnalysisService {
       for (const term of specialTerms) {
         const trimmedTerm = term.trim();
         if (trimmedTerm) {
-          const { mentions, snippets } = findMentions(trimmedTerm, article.content);
+          const { mentions, snippets } = findMentions(trimmedTerm, articleContent);
           if (mentions > 0) {
             const highlightedSnippets = snippets.map(snippet => highlightTerm(trimmedTerm, snippet));
             breakouts.push({
@@ -79,12 +101,8 @@ export class AnalysisService {
     // Create result
     const result: Omit<AnalysisResult, 'id'> = {
       type: 'article',
-      sourceUrl: url,
-      metadata: {
-        source: article.source,
-        headline: article.headline,
-        date: article.date || undefined,
-      },
+      sourceUrl: url || undefined,
+      metadata,
       summary,
       keywordMatches,
       breakoutBoxes,
