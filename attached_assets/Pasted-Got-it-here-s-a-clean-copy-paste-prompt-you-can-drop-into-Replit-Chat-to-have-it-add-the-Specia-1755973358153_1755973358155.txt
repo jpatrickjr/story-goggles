@@ -1,0 +1,87 @@
+Got it—here’s a clean, copy-paste prompt you can drop into **Replit Chat** to have it add the Special Breakout toggle.
+
+---
+
+**Prompt for Replit Chat (paste this):**
+
+> **Task:** Add a “Special Breakout” toggle to my Flask analyzer UI and backend.
+> **Stack:** Flask, Jinja, single `main.py` with inline or template HTML.
+>
+> **UI changes (in the analyzer form):**
+>
+> 1. Add a checkbox `name="special_enabled"` + a text input `name="special_term"`.
+> 2. When the checkbox is ON, reveal the text input; when OFF, hide it (use a tiny JS toggle).
+> 3. Label it: **Special breakout**. Placeholder for term: *“Enter one term (e.g., Board of Governors)”*.
+>
+> **Backend changes (in `/analyze` route):**
+>
+> * Read `special_enabled` and `special_term`.
+> * If enabled and term not empty, compute a breakout over the analyzed text:
+>
+>   * Count whole-word, case-insensitive occurrences.
+>   * Collect up to 6 sentence snippets containing the term.
+>   * Return in `result.special = { term, hits, snippets[] }`.
+>
+> **Helpers to add (Python):**
+>
+> ```python
+> import re
+>
+> def find_mentions(term: str, text: str):
+>     if not term or not text: return 0, []
+>     pattern = re.compile(rf"(?i)\b{re.escape(term)}\b")
+>     hits = len(pattern.findall(text))
+>     sentences = re.split(r"(?<=[\.\!\?])\s+", text)
+>     snippets = [s for s in sentences if pattern.search(s)]
+>     snippets = [s[:240] + ("…" if len(s) > 240 else "") for s in snippets[:6]]
+>     return hits, snippets
+>
+> def highlight_term(term: str, text: str):
+>     if not term or not text: return text
+>     return re.sub(rf"(?i)\b({re.escape(term)})\b", r"<mark>\1</mark>", text)
+> ```
+>
+> After computing `snippets`, run `snippets = [highlight_term(special_term, s) for s in snippets]`.
+>
+> **Results template changes:**
+>
+> * If `result.special` exists, render a new card:
+>
+>   * Title: `Special Breakout: “{{ result.special.term }}”`
+>   * Show **Total Mentions** and a bulleted list of snippets (use `|safe` to allow `<mark>`).
+>
+> **Minimal HTML to insert in the form (IDs important):**
+>
+> ```html
+> <div class="card" style="margin-top:16px">
+>   <label style="display:flex;align-items:center;gap:10px;font-weight:600">
+>     <input id="special_enabled" name="special_enabled" type="checkbox">
+>     Special breakout
+>   </label>
+>   <div id="special_block" style="margin-top:10px;display:none">
+>     <input name="special_term" id="special_term" type="text"
+>            placeholder="Enter one term (e.g., Board of Governors)">
+>     <div class="hint">Creates a separate panel just for this term.</div>
+>   </div>
+> </div>
+> <script>
+>   const t = document.getElementById('special_enabled');
+>   const b = document.getElementById('special_block');
+>   function sync(){ b.style.display = t.checked ? 'block' : 'none'; }
+>   t.addEventListener('change', sync); sync();
+> </script>
+> ```
+>
+> **Acceptance criteria:**
+>
+> * Toggle OFF → no special panel appears.
+> * Toggle ON with empty term → no panel; no error.
+> * Toggle ON with a term present → a **Special Breakout** card renders with total count and up to 6 highlighted snippets.
+> * Matching is case-insensitive and whole-word; multi-word terms work.
+> * No regressions to existing analyzer features.
+>
+> Please implement and test with a sample article + term “Board of Governors”.
+
+---
+
+Want a second prompt to ask Replit Chat to wire the **email gate → redirect to analyzer** too?
