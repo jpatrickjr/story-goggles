@@ -41,7 +41,7 @@ export default function Home() {
             <nav className="-mb-px flex space-x-8">
               <Button
                 variant="ghost"
-                className={`py-4 px-1 border-b-2 font-medium text-sm flex items-center gap-2 ${
+                className={`py-4 px-1 border-b-2 font-medium text-sm ${
                   activeTab === 'article'
                     ? 'border-purple-primary text-purple-primary'
                     : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
@@ -50,15 +50,10 @@ export default function Home() {
                 data-testid="tab-article"
               >
                 📰 Article Analyzer
-                <span className={`text-xs px-2 py-1 rounded-full text-white ${
-                  activeTab === 'article' ? 'bg-purple-primary' : 'bg-gray-400'
-                }`} data-testid="counter-article">
-                  {counters?.article || 0}
-                </span>
               </Button>
               <Button
                 variant="ghost"
-                className={`py-4 px-1 border-b-2 font-medium text-sm flex items-center gap-2 ${
+                className={`py-4 px-1 border-b-2 font-medium text-sm ${
                   activeTab === 'social'
                     ? 'border-purple-primary text-purple-primary'
                     : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
@@ -67,14 +62,19 @@ export default function Home() {
                 data-testid="tab-social"
               >
                 📸 Social Post Snapshot
-                <span className={`text-xs px-2 py-1 rounded-full text-white ${
-                  activeTab === 'social' ? 'bg-purple-primary' : 'bg-gray-400'
-                }`} data-testid="counter-social">
-                  {counters?.social || 0}
-                </span>
               </Button>
             </nav>
           </div>
+        </div>
+
+        {/* Usage Stats */}
+        <div className="mb-6 text-center" data-testid="usage-stats">
+          <p className="text-sm text-gray-600">
+            <span className="font-semibold text-purple-primary" data-testid="counter-display">
+              {activeTab === 'article' ? (counters?.article || 0) : (counters?.social || 0)}
+            </span>
+            {' '}social listening professionals used this {activeTab === 'article' ? 'Article Analyzer' : 'Social Post Snapshot'}
+          </p>
         </div>
 
         {/* Tool Content */}
