@@ -117,42 +117,30 @@ export default function ArticleAnalyzer() {
     <div className="grid lg:grid-cols-3 gap-8">
       {/* Input Section */}
       <div className="lg:col-span-2 space-y-6">
-        {/* Keywords Input */}
+        {/* 1. Article URL Input */}
+        <div className="bg-white rounded-2xl border border-gray-200 p-6 shadow-sm" data-testid="article-url-input">
+          <h3 className="text-lg font-semibold text-charcoal mb-4 flex items-center gap-2">
+            <Link2 className="text-purple-primary" />
+            Article URL
+          </h3>
+          <Input
+            type="url"
+            placeholder="Paste article URL here..."
+            value={url}
+            onChange={(e) => setUrl(e.target.value)}
+            className="w-full px-4 py-4 border border-gray-200 rounded-xl focus:border-purple-focus focus:ring-0 text-gray-900 placeholder-gray-500 text-lg"
+            data-testid="input-article-url"
+          />
+        </div>
+
+        {/* 2. Keywords to Track */}
         <KeywordManager
           keywords={keywords}
           onKeywordsChange={setKeywords}
           placeholder="Enter keywords (e.g., Board of Governors, climate change)"
         />
 
-        {/* Article URL Input */}
-        <div className="bg-white rounded-2xl border border-gray-200 p-6 shadow-sm" data-testid="article-url-input">
-          <h3 className="text-lg font-semibold text-charcoal mb-4 flex items-center gap-2">
-            <Link2 className="text-purple-primary" />
-            Article URL
-          </h3>
-          <div className="space-y-4">
-            <Input
-              type="url"
-              placeholder="Paste article URL here..."
-              value={url}
-              onChange={(e) => setUrl(e.target.value)}
-              className="w-full px-4 py-4 border border-gray-200 rounded-xl focus:border-purple-focus focus:ring-0 text-gray-900 placeholder-gray-500 text-lg"
-              data-testid="input-article-url"
-            />
-            <Button
-              onClick={handleAnalyze}
-              disabled={analyzeMutation.isPending}
-              className="w-full bg-purple-primary hover:bg-purple-600 text-white font-medium py-4 px-6 rounded-xl transition-colors shadow-purple"
-              data-testid="button-analyze-article"
-            >
-              <div className="flex items-center gap-2">
-                🔍 {analyzeMutation.isPending ? "Analyzing..." : "Analyze Article"}
-              </div>
-            </Button>
-          </div>
-        </div>
-
-        {/* Special Breakout */}
+        {/* 3. Special Keyword Breakout */}
         <div className="bg-white rounded-2xl border border-gray-200 p-6 shadow-sm" data-testid="special-breakout">
           <div className="flex items-center gap-3 mb-4">
             <Checkbox
@@ -167,7 +155,7 @@ export default function ArticleAnalyzer() {
               className="text-lg font-semibold text-charcoal flex items-center gap-2 cursor-pointer"
             >
               <Target className="text-purple-primary" />
-              Special Breakout
+              Special Keyword Breakout
             </label>
           </div>
           
@@ -183,6 +171,20 @@ export default function ArticleAnalyzer() {
               </p>
             </div>
           )}
+        </div>
+
+        {/* 4. Analyze Article Button */}
+        <div className="bg-white rounded-2xl border border-gray-200 p-6 shadow-sm">
+          <Button
+            onClick={handleAnalyze}
+            disabled={analyzeMutation.isPending}
+            className="w-full bg-purple-primary hover:bg-purple-600 text-white font-medium py-4 px-6 rounded-xl transition-colors shadow-purple"
+            data-testid="button-analyze-article"
+          >
+            <div className="flex items-center gap-2">
+              🔍 {analyzeMutation.isPending ? "Analyzing..." : "Analyze Article"}
+            </div>
+          </Button>
         </div>
 
       </div>
