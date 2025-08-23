@@ -1,0 +1,80 @@
+PROJECT NAME: StoryGoggles
+
+DESCRIPTION:
+StoryGoggles is a public-facing social listening analysis tool designed for communication, marketing, and product analysts. This tool allows users to analyze media articles and social media screenshots for keyword relevance, auto-generated summaries, and standardized reporting output.
+
+OVERVIEW OF FEATURES (TWO MAIN MODULES):
+
+---
+
+📰 1. ARTICLE ANALYZER TOOL (Page 1)
+
+Users paste a link to a news article. The tool then:
+- Searches for user-provided keywords across the article body, H1, and H2 tags
+- Provides a relevancy summary *for each keyword* (2–3 sentences per match)
+- Returns the **full and accurate headline** (not just metadata)
+- Extracts and displays:
+  - Date the article was published
+  - Source (original source if republished; e.g., AP instead of CNN)
+- Formats the result to show:
+  - Bolded Media Source
+  - Italicized Headline
+  - Font: Calibri, 11 pt
+- Includes a **breakout box** feature for selected keywords (e.g., "Board of Governors")
+- Supports AI-assisted relevance detection (when examples or themes are provided by the user)
+- Users can optionally upload a report sample + SOP to train the report output
+- Includes a usage **counter** on-screen showing how many times this module has been used
+
+---
+
+📸 2. SOCIAL POST SNAPSHOT TOOL (Page 2)
+
+Users upload a screenshot **or paste a direct link** to a public social post.
+
+The tool:
+- Extracts and summarizes the post in **under 25 words**
+- Checks for keyword matches and shows which ones appear
+- Links to the original post using contextual words like "shared", "post", or platform names (e.g., X, Facebook, LinkedIn)
+- Displays use **counter** on this page as well
+
+---
+
+💡 UNIVERSAL PLATFORM FEATURES:
+
+- **No login wall** required — all tools are free to access
+- Tool use is tracked with **page-specific counters**, not tied to user accounts
+- Onboarding flow includes a keyword input section and optional upload of report examples/SOPs
+- Optional integrations (future):
+  - Google Alerts and Feedly keyword streams
+  - Import/upload reports from Hootsuite, Sprout, Digimind
+- SOP helper: A **split-screen or popup** shows the SOP expectations for report creation
+- Reports are fully editable before export (including font, structure, headings)
+- Ability to **add team members** to co-edit and finalize reports
+
+---
+
+🎨 DESIGN & BRANDING GUIDANCE (FOR FRONTEND + VISUALS):
+
+- Name: **StoryGoggles** – evokes narrative clarity, emotional insight, lens of truth
+- Color palette direction:
+  - Primary: Electric Purple `#7E3FF2`
+  - Accent: Soft Lavender `#D1C4E9`
+  - Neutral base: Mist Gray, White, and Black
+- Font: Calibri or clean modern sans-serif (e.g., Inter or IBM Plex)
+- Style: Magical, investigative, minimal. Clean UI like Apple Notes meets Notion.
+- Layout:
+  - Large input fields centered
+  - Results displayed with strong hierarchy (Media > Headline > Date > Summary)
+- Iconography:
+  - Eye or lens theme (optional spark or beam of insight)
+- Optional mascot or brand element that conveys clarity and "a-ha" insight (leave room for future brand extensions)
+
+---
+
+🚀 ENGINEERING NOTES:
+
+- Consider storing usage counter in a simple file, local DB, or cookie/session workaround
+- Use lightweight libraries for parsing HTML (e.g., BeautifulSoup for articles)
+- NLP library (e.g., spaCy or transformers-based model) for summarization
+- Frontend: Use a lightweight JS framework or static HTML with JavaScript
+- Deploy as a Replit multipage app or static site with API integration
