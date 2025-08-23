@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Eye } from "lucide-react";
+import { Link } from "wouter";
 import ArticleAnalyzer from "@/components/article-analyzer";
 import SocialAnalyzer from "@/components/social-analyzer";
 import { Button } from "@/components/ui/button";
@@ -27,7 +28,9 @@ export default function Home() {
             </div>
             <nav className="flex space-x-8">
               <a href="#" className="text-gray-600 hover:text-purple-primary transition-colors" data-testid="link-help">Help</a>
-              <a href="#" className="text-gray-600 hover:text-purple-primary transition-colors" data-testid="link-about">About</a>
+              <Link href="/about">
+                <a className="text-gray-600 hover:text-purple-primary transition-colors" data-testid="link-about">About</a>
+              </Link>
             </nav>
           </div>
         </div>
