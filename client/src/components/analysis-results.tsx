@@ -1,6 +1,8 @@
-import { Download, ExternalLink, Star } from "lucide-react";
+import { Download, ExternalLink, Star, Copy, Check } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { useState } from "react";
+import { useToast } from "@/hooks/use-toast";
 import type { AnalysisResult } from "@shared/schema";
 
 interface AnalysisResultsProps {
@@ -10,6 +12,34 @@ interface AnalysisResultsProps {
 }
 
 export default function AnalysisResults({ result, loading, onExport }: AnalysisResultsProps) {
+  const [copiedSource, setCopiedSource] = useState(false);
+  const [copiedHeadline, setCopiedHeadline] = useState(false);
+  const { toast } = useToast();
+
+  const copyToClipboard = async (text: string, type: 'source' | 'headline') => {
+    try {
+      await navigator.clipboard.writeText(text);
+      
+      if (type === 'source') {
+        setCopiedSource(true);
+        setTimeout(() => setCopiedSource(false), 2000);
+      } else {
+        setCopiedHeadline(true);
+        setTimeout(() => setCopiedHeadline(false), 2000);
+      }
+      
+      toast({
+        title: "Copied!",
+        description: `${type === 'source' ? 'Source' : 'Headline'} copied to clipboard`,
+      });
+    } catch (err) {
+      toast({
+        title: "Copy failed",
+        description: "Unable to copy to clipboard",
+        variant: "destructive",
+      });
+    }
+  };
   if (loading) {
     return (
       <div className="bg-white rounded-2xl border border-gray-200 p-6 shadow-sm" data-testid="analysis-loading">
@@ -64,13 +94,43 @@ export default function AnalysisResults({ result, loading, onExport }: AnalysisR
           {/* Source and Headline */}
           <div className="mb-3">
             {result.metadata.source && (
-              <div className="text-sm font-medium text-charcoal mb-1" data-testid="result-source">
-                {result.metadata.source}
+              <div className="flex items-center justify-between group mb-1" data-testid="result-source-container">
+                <div className="text-sm font-medium text-charcoal" data-testid="result-source">
+                  {result.metadata.source}
+                </div>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => copyToClipboard(result.metadata.source!, 'source')}
+                  className="opacity-0 group-hover:opacity-100 transition-opacity p-1 h-6 w-6"
+                  data-testid="button-copy-source"
+                >
+                  {copiedSource ? (
+                    <Check className="w-3 h-3 text-green-600" />
+                  ) : (
+                    <Copy className="w-3 h-3 text-gray-400 hover:text-purple-primary" />
+                  )}
+                </Button>
               </div>
             )}
             {result.metadata.headline && (
-              <div className="text-sm italic text-gray-700 mb-2" data-testid="result-headline">
-                {result.metadata.headline}
+              <div className="flex items-start justify-between group mb-2" data-testid="result-headline-container">
+                <div className="text-sm italic text-gray-700 flex-1 pr-2" data-testid="result-headline">
+                  {result.metadata.headline}
+                </div>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => copyToClipboard(result.metadata.headline!, 'headline')}
+                  className="opacity-0 group-hover:opacity-100 transition-opacity p-1 h-6 w-6 flex-shrink-0"
+                  data-testid="button-copy-headline"
+                >
+                  {copiedHeadline ? (
+                    <Check className="w-3 h-3 text-green-600" />
+                  ) : (
+                    <Copy className="w-3 h-3 text-gray-400 hover:text-purple-primary" />
+                  )}
+                </Button>
               </div>
             )}
             {result.metadata.date && (
