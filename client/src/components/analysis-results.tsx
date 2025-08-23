@@ -102,13 +102,13 @@ export default function AnalysisResults({ result, loading, onExport }: AnalysisR
                   variant="ghost"
                   size="sm"
                   onClick={() => copyToClipboard(result.metadata.source!, 'source')}
-                  className="opacity-0 group-hover:opacity-100 transition-opacity p-1 h-6 w-6"
+                  className="p-1 h-6 w-6 hover:bg-purple-50"
                   data-testid="button-copy-source"
                 >
                   {copiedSource ? (
                     <Check className="w-3 h-3 text-green-600" />
                   ) : (
-                    <Copy className="w-3 h-3 text-gray-400 hover:text-purple-primary" />
+                    <Copy className="w-3 h-3 text-purple-primary hover:text-purple-600" />
                   )}
                 </Button>
               </div>
@@ -122,13 +122,13 @@ export default function AnalysisResults({ result, loading, onExport }: AnalysisR
                   variant="ghost"
                   size="sm"
                   onClick={() => copyToClipboard(result.metadata.headline!, 'headline')}
-                  className="opacity-0 group-hover:opacity-100 transition-opacity p-1 h-6 w-6 flex-shrink-0"
+                  className="p-1 h-6 w-6 flex-shrink-0 hover:bg-purple-50"
                   data-testid="button-copy-headline"
                 >
                   {copiedHeadline ? (
                     <Check className="w-3 h-3 text-green-600" />
                   ) : (
-                    <Copy className="w-3 h-3 text-gray-400 hover:text-purple-primary" />
+                    <Copy className="w-3 h-3 text-purple-primary hover:text-purple-600" />
                   )}
                 </Button>
               </div>
