@@ -16,7 +16,7 @@ export default function ArticleAnalyzer() {
   const [keywords, setKeywords] = useState<string[]>([]);
   const [result, setResult] = useState<AnalysisResult | null>(null);
   const [specialEnabled, setSpecialEnabled] = useState(false);
-  const [specialTerm, setSpecialTerm] = useState("");
+  const [specialTerms, setSpecialTerms] = useState<string[]>([]);
   const { toast } = useToast();
   const queryClient = useQueryClient();
 
@@ -76,7 +76,7 @@ export default function ArticleAnalyzer() {
       url, 
       keywords,
       specialEnabled,
-      specialTerm: specialEnabled ? specialTerm.trim() : undefined
+      specialTerms: specialEnabled ? specialTerms : undefined
     });
   };
 
@@ -172,17 +172,14 @@ export default function ArticleAnalyzer() {
           </div>
           
           {specialEnabled && (
-            <div className="space-y-3" data-testid="special-term-input">
-              <Input
-                type="text"
-                placeholder="Enter one term (e.g., Board of Governors)"
-                value={specialTerm}
-                onChange={(e) => setSpecialTerm(e.target.value)}
-                className="w-full px-4 py-3 border border-gray-200 rounded-xl focus:border-purple-focus focus:ring-0 text-gray-900 placeholder-gray-500"
-                data-testid="input-special-term"
+            <div className="space-y-3" data-testid="special-terms-manager">
+              <KeywordManager
+                keywords={specialTerms}
+                onKeywordsChange={setSpecialTerms}
+                placeholder="Enter special terms (e.g., Board of Governors, Federal Reserve)"
               />
               <p className="text-sm text-gray-600">
-                Creates a separate analysis panel focused on this specific term with highlighted mentions and relevant snippets.
+                Creates a separate analysis panel focused on these specific terms with highlighted mentions and relevant snippets.
               </p>
             </div>
           )}

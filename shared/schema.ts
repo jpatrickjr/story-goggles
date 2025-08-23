@@ -27,7 +27,7 @@ export const analyzeArticleSchema = z.object({
   url: z.string().url(),
   keywords: z.array(z.string()).min(1),
   specialEnabled: z.boolean().optional(),
-  specialTerm: z.string().optional(),
+  specialTerms: z.array(z.string()).optional(),
 });
 
 export const analyzeSocialSchema = z.object({
@@ -63,11 +63,11 @@ export const analysisResultSchema = z.object({
     description: z.string(),
     mentions: z.number(),
   })),
-  specialBreakout: z.object({
+  specialBreakouts: z.array(z.object({
     term: z.string(),
     mentions: z.number(),
     snippets: z.array(z.string()),
-  }).optional(),
+  })).optional(),
 });
 
 export type InsertAnalysisResult = z.infer<typeof analyzeArticleSchema | typeof analyzeSocialSchema>;

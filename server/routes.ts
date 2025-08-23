@@ -24,7 +24,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         validatedData.url,
         validatedData.keywords,
         validatedData.specialEnabled,
-        validatedData.specialTerm
+        validatedData.specialTerms
       );
       res.json(result);
     } catch (error) {

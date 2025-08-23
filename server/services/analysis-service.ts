@@ -36,7 +36,7 @@ export class AnalysisService {
     url: string, 
     keywords: string[], 
     specialEnabled?: boolean, 
-    specialTerm?: string
+    specialTerms?: string[]
   ): Promise<AnalysisResult> {
     // Scrape the article
     const article = await scraperService.scrapeArticle(url);
@@ -50,17 +50,26 @@ export class AnalysisService {
     // Identify breakout boxes
     const breakoutBoxes = await openAIService.identifyBreakoutBoxes(article.content, keywordMatches);
     
-    // Process Special Breakout if enabled
-    let specialBreakout = undefined;
-    if (specialEnabled && specialTerm && specialTerm.trim()) {
-      const { mentions, snippets } = findMentions(specialTerm.trim(), article.content);
-      if (mentions > 0) {
-        const highlightedSnippets = snippets.map(snippet => highlightTerm(specialTerm.trim(), snippet));
-        specialBreakout = {
-          term: specialTerm.trim(),
-          mentions,
-          snippets: highlightedSnippets,
-        };
+    // Process Special Breakouts if enabled
+    let specialBreakouts = undefined;
+    if (specialEnabled && specialTerms && specialTerms.length > 0) {
+      const breakouts = [];
+      for (const term of specialTerms) {
+        const trimmedTerm = term.trim();
+        if (trimmedTerm) {
+          const { mentions, snippets } = findMentions(trimmedTerm, article.content);
+          if (mentions > 0) {
+            const highlightedSnippets = snippets.map(snippet => highlightTerm(trimmedTerm, snippet));
+            breakouts.push({
+              term: trimmedTerm,
+              mentions,
+              snippets: highlightedSnippets,
+            });
+          }
+        }
+      }
+      if (breakouts.length > 0) {
+        specialBreakouts = breakouts;
       }
     }
     
@@ -79,7 +88,7 @@ export class AnalysisService {
       summary,
       keywordMatches,
       breakoutBoxes,
-      specialBreakout,
+      specialBreakouts,
     };
     
     // Save and return result

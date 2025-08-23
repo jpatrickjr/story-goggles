@@ -160,30 +160,30 @@ export default function AnalysisResults({ result, loading, onExport }: AnalysisR
           </div>
         ))}
 
-        {/* Special Breakout Panel */}
-        {result.specialBreakout && (
-          <div className="bg-purple-50 border border-purple-200 rounded-xl p-4" data-testid="special-breakout-panel">
+        {/* Special Breakout Panels */}
+        {result.specialBreakouts && result.specialBreakouts.map((breakout, breakoutIndex) => (
+          <div key={breakoutIndex} className="bg-purple-50 border border-purple-200 rounded-xl p-4" data-testid={`special-breakout-panel-${breakoutIndex}`}>
             <h4 className="text-sm font-semibold text-purple-800 mb-3 flex items-center gap-2">
-              🎯 Special Breakout: "{result.specialBreakout.term}"
+              🎯 Special Breakout: "{breakout.term}"
             </h4>
             
             <div className="mb-3">
               <div className="text-sm font-medium text-purple-700">
-                Total Mentions: {result.specialBreakout.mentions}
+                Total Mentions: {breakout.mentions}
               </div>
             </div>
             
-            {result.specialBreakout.snippets.length > 0 && (
-              <div className="space-y-3" data-testid="special-snippets">
+            {breakout.snippets.length > 0 && (
+              <div className="space-y-3" data-testid={`special-snippets-${breakoutIndex}`}>
                 <h5 className="text-xs font-medium text-purple-700 uppercase tracking-wide">
                   Key Snippets
                 </h5>
                 <ul className="space-y-2">
-                  {result.specialBreakout.snippets.map((snippet, index) => (
+                  {breakout.snippets.map((snippet, index) => (
                     <li 
                       key={index} 
                       className="text-xs text-gray-700 bg-white rounded-lg p-3 border border-purple-100"
-                      data-testid={`special-snippet-${index}`}
+                      data-testid={`special-snippet-${breakoutIndex}-${index}`}
                       dangerouslySetInnerHTML={{ __html: snippet }}
                     />
                   ))}
@@ -191,7 +191,7 @@ export default function AnalysisResults({ result, loading, onExport }: AnalysisR
               </div>
             )}
           </div>
-        )}
+        ))}
       </div>
     </div>
   );
