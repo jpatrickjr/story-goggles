@@ -20,8 +20,8 @@ export class MemStorage implements IStorage {
     this.analysisResults = new Map();
     
     // Initialize counters
-    this.counters.set('article', 1247); // Starting from design reference
-    this.counters.set('social', 892);
+    this.counters.set('article', 0); // Reset to start fresh
+    this.counters.set('social', 0);
   }
 
   async getCounter(toolType: 'article' | 'social'): Promise<number> {
