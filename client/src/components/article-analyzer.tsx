@@ -1,9 +1,10 @@
 import { useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { Link2 } from "lucide-react";
+import { Link2, Target } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
+import { Checkbox } from "@/components/ui/checkbox";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
 import KeywordManager from "./keyword-manager";
@@ -14,6 +15,8 @@ export default function ArticleAnalyzer() {
   const [url, setUrl] = useState("");
   const [keywords, setKeywords] = useState<string[]>([]);
   const [result, setResult] = useState<AnalysisResult | null>(null);
+  const [specialEnabled, setSpecialEnabled] = useState(false);
+  const [specialTerm, setSpecialTerm] = useState("");
   const { toast } = useToast();
   const queryClient = useQueryClient();
 
@@ -69,7 +72,12 @@ export default function ArticleAnalyzer() {
       return;
     }
 
-    analyzeMutation.mutate({ url, keywords });
+    analyzeMutation.mutate({ 
+      url, 
+      keywords,
+      specialEnabled,
+      specialTerm: specialEnabled ? specialTerm.trim() : undefined
+    });
   };
 
   const handleExport = () => {
@@ -142,6 +150,42 @@ export default function ArticleAnalyzer() {
               </div>
             </Button>
           </div>
+        </div>
+
+        {/* Special Breakout */}
+        <div className="bg-white rounded-2xl border border-gray-200 p-6 shadow-sm" data-testid="special-breakout">
+          <div className="flex items-center gap-3 mb-4">
+            <Checkbox
+              id="special-enabled"
+              checked={specialEnabled}
+              onCheckedChange={(checked) => setSpecialEnabled(checked as boolean)}
+              className="data-[state=checked]:bg-purple-primary data-[state=checked]:border-purple-primary"
+              data-testid="checkbox-special-enabled"
+            />
+            <label 
+              htmlFor="special-enabled" 
+              className="text-lg font-semibold text-charcoal flex items-center gap-2 cursor-pointer"
+            >
+              <Target className="text-purple-primary" />
+              Special Breakout
+            </label>
+          </div>
+          
+          {specialEnabled && (
+            <div className="space-y-3" data-testid="special-term-input">
+              <Input
+                type="text"
+                placeholder="Enter one term (e.g., Board of Governors)"
+                value={specialTerm}
+                onChange={(e) => setSpecialTerm(e.target.value)}
+                className="w-full px-4 py-3 border border-gray-200 rounded-xl focus:border-purple-focus focus:ring-0 text-gray-900 placeholder-gray-500"
+                data-testid="input-special-term"
+              />
+              <p className="text-sm text-gray-600">
+                Creates a separate analysis panel focused on this specific term with highlighted mentions and relevant snippets.
+              </p>
+            </div>
+          )}
         </div>
 
       </div>

@@ -3,8 +3,41 @@ import { openAIService } from "./openai-service";
 import { scraperService } from "./scraper-service";
 import { storage } from "../storage";
 
+// Helper functions for Special Breakout
+function findMentions(term: string, text: string): { mentions: number; snippets: string[] } {
+  if (!term || !text) return { mentions: 0, snippets: [] };
+  
+  const pattern = new RegExp(`\\b${term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`, 'gi');
+  const mentions = (text.match(pattern) || []).length;
+  
+  // Split into sentences
+  const sentences = text.split(/(?<=[\.\!\?])\s+/).filter(s => s.trim().length > 0);
+  
+  // Find sentences containing the term
+  let matchingSentences = sentences.filter(sentence => pattern.test(sentence));
+  
+  // Limit to 6 snippets and truncate long ones
+  const snippets = matchingSentences.slice(0, 6).map(sentence => {
+    const trimmed = sentence.trim();
+    return trimmed.length > 240 ? trimmed.substring(0, 240) + "…" : trimmed;
+  });
+  
+  return { mentions, snippets };
+}
+
+function highlightTerm(term: string, text: string): string {
+  if (!term || !text) return text;
+  const pattern = new RegExp(`\\b(${term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')})\\b`, 'gi');
+  return text.replace(pattern, '<mark>$1</mark>');
+}
+
 export class AnalysisService {
-  async analyzeArticle(url: string, keywords: string[]): Promise<AnalysisResult> {
+  async analyzeArticle(
+    url: string, 
+    keywords: string[], 
+    specialEnabled?: boolean, 
+    specialTerm?: string
+  ): Promise<AnalysisResult> {
     // Scrape the article
     const article = await scraperService.scrapeArticle(url);
     
@@ -16,6 +49,20 @@ export class AnalysisService {
     
     // Identify breakout boxes
     const breakoutBoxes = await openAIService.identifyBreakoutBoxes(article.content, keywordMatches);
+    
+    // Process Special Breakout if enabled
+    let specialBreakout = undefined;
+    if (specialEnabled && specialTerm && specialTerm.trim()) {
+      const { mentions, snippets } = findMentions(specialTerm.trim(), article.content);
+      if (mentions > 0) {
+        const highlightedSnippets = snippets.map(snippet => highlightTerm(specialTerm.trim(), snippet));
+        specialBreakout = {
+          term: specialTerm.trim(),
+          mentions,
+          snippets: highlightedSnippets,
+        };
+      }
+    }
     
     // Increment counter
     await storage.incrementCounter('article');
@@ -32,6 +79,7 @@ export class AnalysisService {
       summary,
       keywordMatches,
       breakoutBoxes,
+      specialBreakout,
     };
     
     // Save and return result
