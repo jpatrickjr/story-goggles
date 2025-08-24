@@ -22,6 +22,14 @@ export const usageCounters = pgTable("usage_counters", {
   lastUpdated: timestamp("last_updated").defaultNow(),
 });
 
+export const suggestions = pgTable("suggestions", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  name: text("name"),
+  email: text("email").notNull(),
+  idea: text("idea").notNull(),
+  submittedAt: timestamp("submitted_at").defaultNow(),
+});
+
 // Analysis request schemas
 export const analyzeArticleSchema = z.object({
   // URL-based analysis
@@ -88,3 +96,12 @@ export type KeywordMatch = z.infer<typeof keywordMatchSchema>;
 
 export type AnalyzeArticleRequest = z.infer<typeof analyzeArticleSchema>;
 export type AnalyzeSocialRequest = z.infer<typeof analyzeSocialSchema>;
+
+// Suggestions schema
+export const suggestionSchema = z.object({
+  name: z.string().optional(),
+  email: z.string().email("Please provide a valid email address"),
+  idea: z.string().min(8, "Please share at least a couple of sentences"),
+});
+
+export type SuggestionRequest = z.infer<typeof suggestionSchema>;

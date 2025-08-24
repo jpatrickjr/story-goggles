@@ -1,8 +1,10 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { z } from "zod";
-import { analyzeArticleSchema, analyzeSocialSchema } from "@shared/schema";
+import { analyzeArticleSchema, analyzeSocialSchema, suggestionSchema } from "@shared/schema";
 import { analysisService } from "./services/analysis-service";
+import { emailService } from "./services/email-service";
+import { storage } from "./storage";
 
 export async function registerRoutes(app: Express): Promise<Server> {
   // Get usage counters
@@ -63,6 +65,50 @@ export async function registerRoutes(app: Express): Promise<Server> {
       } else {
         res.status(500).json({ 
           error: error instanceof Error ? error.message : "Failed to analyze social post"
+        });
+      }
+    }
+  });
+
+  // Get all suggestions (for admin viewing)
+  app.get("/api/suggestions", async (req, res) => {
+    try {
+      const suggestions = await storage.getAllSuggestions();
+      res.json(suggestions);
+    } catch (error) {
+      console.error("Error fetching suggestions:", error);
+      res.status(500).json({ error: "Failed to fetch suggestions" });
+    }
+  });
+
+  // Submit suggestion
+  app.post("/api/suggestions", async (req, res) => {
+    try {
+      const validatedData = suggestionSchema.parse(req.body);
+      
+      // Save suggestion
+      const result = await storage.saveSuggestion(validatedData);
+      
+      // Send email (non-blocking)
+      emailService.sendSuggestionEmail(validatedData).catch(error => {
+        console.error("Failed to send suggestion email:", error);
+      });
+      
+      res.json({
+        success: true,
+        id: result.id,
+        message: "Thanks—your idea was received!"
+      });
+    } catch (error) {
+      console.error("Suggestion submission error:", error);
+      if (error instanceof z.ZodError) {
+        res.status(400).json({ 
+          error: "Invalid submission data",
+          details: error.errors 
+        });
+      } else {
+        res.status(500).json({ 
+          error: error instanceof Error ? error.message : "Failed to submit suggestion"
         });
       }
     }
