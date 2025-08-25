@@ -1,4 +1,4 @@
-import { Download, ExternalLink, Star, Copy, Check, FileText, Shield, AlertCircle, MapPin, Globe } from "lucide-react";
+import { Download, ExternalLink, Star, Copy, Check, FileText, Shield, AlertCircle, MapPin, Globe, Calendar } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { useState } from "react";
@@ -159,8 +159,11 @@ export default function AnalysisResults({ result, loading, onExport }: AnalysisR
               </div>
             )}
             {result.metadata.date && (
-              <div className="text-xs text-gray-500 mb-3" data-testid="result-date">
-                {formatDate(result.metadata.date)}
+              <div className="flex items-center gap-2 mb-3 p-2 bg-purple-50 border border-purple-200 rounded-md" data-testid="result-date">
+                <Calendar className="w-3 h-3 text-purple-600" />
+                <span className="text-xs font-medium text-purple-700">
+                  {formatDate(result.metadata.date)}
+                </span>
               </div>
             )}
           </div>
