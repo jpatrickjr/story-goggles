@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { Eye } from "lucide-react";
 import { Link } from "wouter";
+import logoUrl from '../assets/logo.png';
 import ArticleAnalyzer from "@/components/article-analyzer";
 import SocialAnalyzer from "@/components/social-analyzer";
 import { Button } from "@/components/ui/button";
@@ -21,9 +21,12 @@ export default function Home() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex items-center justify-between h-16">
             <div className="flex items-center space-x-3">
-              <div className="w-10 h-10 gradient-purple rounded-xl flex items-center justify-center">
-                <Eye className="text-white text-lg" data-testid="logo-icon" />
-              </div>
+              <img 
+                src={logoUrl} 
+                alt="StoryGoggles Logo" 
+                className="w-10 h-10 rounded-xl" 
+                data-testid="logo-icon" 
+              />
               <h1 className="text-2xl font-bold text-charcoal" data-testid="app-title">StoryGoggles</h1>
             </div>
             <nav className="flex space-x-8">
@@ -99,9 +102,11 @@ export default function Home() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
           <div className="flex items-center justify-between">
             <div className="flex items-center space-x-3">
-              <div className="w-8 h-8 gradient-purple rounded-lg flex items-center justify-center">
-                <Eye className="text-white text-sm" />
-              </div>
+              <img 
+                src={logoUrl} 
+                alt="StoryGoggles Logo" 
+                className="w-8 h-8 rounded-lg" 
+              />
               <span className="text-charcoal font-medium">StoryGoggles</span>
             </div>
             <div className="text-sm text-gray-600">

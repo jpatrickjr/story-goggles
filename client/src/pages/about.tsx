@@ -1,5 +1,6 @@
-import { Eye, ArrowLeft } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
 import { Link } from "wouter";
+import logoUrl from '../assets/logo.png';
 import { Button } from "@/components/ui/button";
 
 export default function About() {
@@ -10,9 +11,12 @@ export default function About() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex items-center justify-between h-16">
             <div className="flex items-center space-x-3">
-              <div className="w-10 h-10 gradient-purple rounded-xl flex items-center justify-center">
-                <Eye className="text-white text-lg" data-testid="logo-icon" />
-              </div>
+              <img 
+                src={logoUrl} 
+                alt="StoryGoggles Logo" 
+                className="w-10 h-10 rounded-xl" 
+                data-testid="logo-icon" 
+              />
               <h1 className="text-2xl font-bold text-charcoal" data-testid="app-title">StoryGoggles</h1>
             </div>
             <Link href="/">
