@@ -129,10 +129,7 @@ export class ScraperService {
       }
 
       // Classify publisher scope and location
-      const hostname = new URL(url).hostname;
-      console.log(`[Scraper] About to classify publisher for hostname: "${hostname}", source: "${this.capitalizeSource(source)}"`);
-      const publisherInfo = PublisherClassifier.classifyPublisher(hostname, this.capitalizeSource(source));
-      console.log(`[Scraper] Publisher classification result:`, publisherInfo);
+      const publisherInfo = PublisherClassifier.classifyPublisher(new URL(url).hostname, this.capitalizeSource(source));
 
       return {
         headline: headline.trim(),
