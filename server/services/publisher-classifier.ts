@@ -113,9 +113,10 @@ export class PublisherClassifier {
   }
   
   private static classifyByPatterns(domain: string, source?: string): PublisherInfo | null {
-    // Local TV stations (e.g., kron4.com, abc7news.com, fox5atlanta.com)
-    if (domain.match(/^(k[a-z]{3}\d*|w[a-z]{3}\d*|fox\d+|abc\d+|nbc\d+|cbs\d+)/)) {
-      return { scope: 'city', location: 'Local TV Station' };
+    // Enhanced TV station location extraction
+    const tvLocation = this.extractTVStationLocation(domain, source);
+    if (tvLocation) {
+      return tvLocation;
     }
     
     // State government domains
@@ -167,6 +168,139 @@ export class PublisherClassifier {
       return { scope: 'national', location: 'United States' };
     }
     
+    return null;
+  }
+
+  private static extractTVStationLocation(domain: string, source?: string): PublisherInfo | null {
+    // Known TV station domains with specific locations
+    const tvStationLocations: Record<string, PublisherInfo> = {
+      'kron4.com': { scope: 'city', location: 'San Francisco, CA' },
+      'abc7news.com': { scope: 'regional', location: 'San Francisco Bay Area, CA' },
+      'abc7chicago.com': { scope: 'city', location: 'Chicago, IL' },
+      'abc7ny.com': { scope: 'city', location: 'New York, NY' },
+      'abc7.com': { scope: 'regional', location: 'Los Angeles, CA' },
+      'fox5atlanta.com': { scope: 'city', location: 'Atlanta, GA' },
+      'fox5ny.com': { scope: 'city', location: 'New York, NY' },
+      'fox5dc.com': { scope: 'city', location: 'Washington, DC' },
+      'fox26houston.com': { scope: 'city', location: 'Houston, TX' },
+      'fox32chicago.com': { scope: 'city', location: 'Chicago, IL' },
+      'fox10phoenix.com': { scope: 'city', location: 'Phoenix, AZ' },
+      'fox13memphis.com': { scope: 'city', location: 'Memphis, TN' },
+      'fox13tampa.com': { scope: 'city', location: 'Tampa, FL' },
+      'cbs2.com': { scope: 'city', location: 'New York, NY' },
+      'cbschicago.com': { scope: 'city', location: 'Chicago, IL' },
+      'cbslocal.com': { scope: 'city', location: 'Local CBS Station' },
+      'nbcchicago.com': { scope: 'city', location: 'Chicago, IL' },
+      'nbcnewyork.com': { scope: 'city', location: 'New York, NY' },
+      'nbclosangeles.com': { scope: 'city', location: 'Los Angeles, CA' },
+      'nbcmiami.com': { scope: 'city', location: 'Miami, FL' },
+      'nbcbayarea.com': { scope: 'regional', location: 'San Francisco Bay Area, CA' },
+      'local10.com': { scope: 'city', location: 'Miami, FL' },
+      'wesh.com': { scope: 'city', location: 'Orlando, FL' },
+      'wpbf.com': { scope: 'city', location: 'West Palm Beach, FL' },
+      'wjxt.com': { scope: 'city', location: 'Jacksonville, FL' },
+      'news4jax.com': { scope: 'city', location: 'Jacksonville, FL' },
+      'wsbtv.com': { scope: 'city', location: 'Atlanta, GA' },
+      'wgntv.com': { scope: 'city', location: 'Chicago, IL' },
+      'pix11.com': { scope: 'city', location: 'New York, NY' },
+      'ktvu.com': { scope: 'regional', location: 'San Francisco Bay Area, CA' },
+      'kpix.com': { scope: 'regional', location: 'San Francisco Bay Area, CA' },
+      'abc13.com': { scope: 'city', location: 'Houston, TX' },
+      'khou.com': { scope: 'city', location: 'Houston, TX' },
+      'click2houston.com': { scope: 'city', location: 'Houston, TX' },
+      'ksat.com': { scope: 'city', location: 'San Antonio, TX' },
+      'kens5.com': { scope: 'city', location: 'San Antonio, TX' },
+      'wfaa.com': { scope: 'city', location: 'Dallas, TX' },
+      'nbcdfw.com': { scope: 'regional', location: 'Dallas-Fort Worth, TX' },
+      'fox4news.com': { scope: 'regional', location: 'Dallas-Fort Worth, TX' },
+      'king5.com': { scope: 'city', location: 'Seattle, WA' },
+      'kiro7.com': { scope: 'city', location: 'Seattle, WA' },
+      'komonews.com': { scope: 'city', location: 'Seattle, WA' },
+      'kgw.com': { scope: 'city', location: 'Portland, OR' },
+      'katu.com': { scope: 'city', location: 'Portland, OR' },
+      'kmgh.com': { scope: 'city', location: 'Denver, CO' },
+      '9news.com': { scope: 'city', location: 'Denver, CO' },
+      'kdvr.com': { scope: 'city', location: 'Denver, CO' },
+      'ksdk.com': { scope: 'city', location: 'St. Louis, MO' },
+      'fox2now.com': { scope: 'city', location: 'St. Louis, MO' },
+      'kmov.com': { scope: 'city', location: 'St. Louis, MO' },
+      'kcra.com': { scope: 'city', location: 'Sacramento, CA' },
+      'abc10.com': { scope: 'city', location: 'Sacramento, CA' },
+      'fox40.com': { scope: 'city', location: 'Sacramento, CA' },
+      'kxtv.com': { scope: 'city', location: 'Sacramento, CA' },
+    };
+
+    // Direct lookup for known TV stations
+    if (tvStationLocations[domain]) {
+      return tvStationLocations[domain];
+    }
+
+    // Pattern matching for TV station call signs and cities
+    const cityPatterns = [
+      { pattern: /atlanta/i, location: 'Atlanta, GA' },
+      { pattern: /chicago/i, location: 'Chicago, IL' },
+      { pattern: /houston/i, location: 'Houston, TX' },
+      { pattern: /dallas/i, location: 'Dallas, TX' },
+      { pattern: /miami/i, location: 'Miami, FL' },
+      { pattern: /tampa/i, location: 'Tampa, FL' },
+      { pattern: /orlando/i, location: 'Orlando, FL' },
+      { pattern: /jacksonville/i, location: 'Jacksonville, FL' },
+      { pattern: /phoenix/i, location: 'Phoenix, AZ' },
+      { pattern: /seattle/i, location: 'Seattle, WA' },
+      { pattern: /portland/i, location: 'Portland, OR' },
+      { pattern: /denver/i, location: 'Denver, CO' },
+      { pattern: /detroit/i, location: 'Detroit, MI' },
+      { pattern: /cleveland/i, location: 'Cleveland, OH' },
+      { pattern: /columbus/i, location: 'Columbus, OH' },
+      { pattern: /cincinnati/i, location: 'Cincinnati, OH' },
+      { pattern: /milwaukee/i, location: 'Milwaukee, WI' },
+      { pattern: /minneapolis/i, location: 'Minneapolis, MN' },
+      { pattern: /stlouis/i, location: 'St. Louis, MO' },
+      { pattern: /sacramento/i, location: 'Sacramento, CA' },
+      { pattern: /sandiego/i, location: 'San Diego, CA' },
+      { pattern: /losangeles/i, location: 'Los Angeles, CA' },
+      { pattern: /lasvegas/i, location: 'Las Vegas, NV' },
+      { pattern: /nashville/i, location: 'Nashville, TN' },
+      { pattern: /memphis/i, location: 'Memphis, TN' },
+      { pattern: /charlotte/i, location: 'Charlotte, NC' },
+      { pattern: /raleigh/i, location: 'Raleigh, NC' },
+      { pattern: /richmond/i, location: 'Richmond, VA' },
+      { pattern: /baltimore/i, location: 'Baltimore, MD' },
+      { pattern: /boston/i, location: 'Boston, MA' },
+      { pattern: /philadelphia/i, location: 'Philadelphia, PA' },
+      { pattern: /pittsburgh/i, location: 'Pittsburgh, PA' },
+    ];
+
+    // Check for city names in domain
+    for (const { pattern, location } of cityPatterns) {
+      if (pattern.test(domain)) {
+        return { scope: 'city', location };
+      }
+    }
+
+    // General TV station pattern check
+    if (domain.match(/^(k[a-z]{3}\d*|w[a-z]{3}\d*|fox\d+|abc\d+|nbc\d+|cbs\d+)/)) {
+      // Try to extract location from call letters or domain parts
+      const locationHint = this.extractLocationFromCallSign(domain);
+      return { scope: 'city', location: locationHint || 'Local TV Station' };
+    }
+
+    return null;
+  }
+
+  private static extractLocationFromCallSign(domain: string): string | null {
+    // Map call sign prefixes to general regions (simplified)
+    const callSignRegions: Record<string, string> = {
+      'k': 'Western US',
+      'w': 'Eastern US',
+    };
+
+    // Extract first letter for rough geographic indication
+    const firstLetter = domain.charAt(0).toLowerCase();
+    if (callSignRegions[firstLetter]) {
+      return `${callSignRegions[firstLetter]} TV Station`;
+    }
+
     return null;
   }
 }
