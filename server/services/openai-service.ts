@@ -8,7 +8,6 @@ if (!apiKey) {
 } else if (!apiKey.startsWith('sk-')) {
   console.error("OPENAI_API_KEY does not appear to be a valid format (should start with 'sk-')");
 } else {
-  console.log("OpenAI API key found with format:", apiKey.substring(0, 10) + "...");
 }
 
 const openai = new OpenAI({ 
