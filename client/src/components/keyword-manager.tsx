@@ -10,13 +10,21 @@ interface KeywordManagerProps {
   placeholder?: string;
 }
 
-export default function KeywordManager({ keywords, onKeywordsChange, placeholder = "Enter keywords..." }: KeywordManagerProps) {
+export default function KeywordManager({ keywords, onKeywordsChange, placeholder = "Enter keywords (separate with commas)..." }: KeywordManagerProps) {
   const [inputValue, setInputValue] = useState("");
 
   const addKeyword = () => {
     const trimmed = inputValue.trim();
-    if (trimmed && !keywords.includes(trimmed)) {
-      onKeywordsChange([...keywords, trimmed]);
+    if (!trimmed) return;
+    
+    // Split by commas and clean up each keyword
+    const newKeywords = trimmed
+      .split(',')
+      .map(k => k.trim())
+      .filter(k => k.length > 0 && !keywords.includes(k));
+    
+    if (newKeywords.length > 0) {
+      onKeywordsChange([...keywords, ...newKeywords]);
       setInputValue("");
     }
   };
