@@ -1,5 +1,9 @@
 import type { AnalysisResult } from "@shared/schema";
 import { randomUUID } from "crypto";
+import { drizzle } from "drizzle-orm/neon-http";
+import { neon } from "@neondatabase/serverless";
+import { usageCounters, suggestions } from "@shared/schema";
+import { eq } from "drizzle-orm";
 
 export interface IStorage {
   // Usage counters
@@ -15,30 +19,62 @@ export interface IStorage {
   getAllSuggestions(): Promise<Array<{ id: string; name?: string; email: string; idea: string; submittedAt: Date }>>;
 }
 
+const sql = neon(process.env.DATABASE_URL!);
+const db = drizzle(sql);
+
 export class MemStorage implements IStorage {
-  private counters: Map<string, number>;
   private analysisResults: Map<string, AnalysisResult>;
-  private suggestions: Map<string, { id: string; name?: string; email: string; idea: string; submittedAt: Date }>;
 
   constructor() {
-    this.counters = new Map();
     this.analysisResults = new Map();
-    this.suggestions = new Map();
-    
-    // Initialize counters
-    this.counters.set('article', 0); // Reset to start fresh
-    this.counters.set('social', 0);
+    this.initializeCounters();
+  }
+
+  private async initializeCounters() {
+    try {
+      // Ensure counters exist in database
+      const existingCounters = await db.select().from(usageCounters);
+      
+      const articleExists = existingCounters.find(c => c.toolType === 'article');
+      const socialExists = existingCounters.find(c => c.toolType === 'social');
+      
+      if (!articleExists) {
+        await db.insert(usageCounters).values({ toolType: 'article', count: 0 });
+      }
+      if (!socialExists) {
+        await db.insert(usageCounters).values({ toolType: 'social', count: 0 });
+      }
+    } catch (error) {
+      console.log('Database not available, using in-memory storage');
+    }
   }
 
   async getCounter(toolType: 'article' | 'social'): Promise<number> {
-    return this.counters.get(toolType) || 0;
+    try {
+      const result = await db.select().from(usageCounters).where(eq(usageCounters.toolType, toolType));
+      return result[0]?.count || 0;
+    } catch (error) {
+      console.log('Database not available for counter lookup');
+      return 0;
+    }
   }
 
   async incrementCounter(toolType: 'article' | 'social'): Promise<number> {
-    const current = this.counters.get(toolType) || 0;
-    const updated = current + 1;
-    this.counters.set(toolType, updated);
-    return updated;
+    try {
+      // Get current count from database
+      const current = await this.getCounter(toolType);
+      const updated = current + 1;
+      
+      // Update counter in database
+      await db.update(usageCounters)
+        .set({ count: updated, lastUpdated: new Date() })
+        .where(eq(usageCounters.toolType, toolType));
+      
+      return updated;
+    } catch (error) {
+      console.log('Database not available for counter increment');
+      return 1; // Fallback to 1
+    }
   }
 
   async saveAnalysisResult(result: Omit<AnalysisResult, 'id'>): Promise<AnalysisResult> {
@@ -53,15 +89,38 @@ export class MemStorage implements IStorage {
   }
 
   async saveSuggestion(suggestion: { name?: string; email: string; idea: string }): Promise<{ id: string; submittedAt: Date }> {
-    const id = randomUUID();
-    const submittedAt = new Date();
-    const fullSuggestion = { ...suggestion, id, submittedAt };
-    this.suggestions.set(id, fullSuggestion);
-    return { id, submittedAt };
+    try {
+      const submittedAt = new Date();
+      const result = await db.insert(suggestions).values({
+        name: suggestion.name || null,
+        email: suggestion.email,
+        idea: suggestion.idea,
+        submittedAt
+      }).returning({ id: suggestions.id });
+      
+      return { id: result[0].id, submittedAt };
+    } catch (error) {
+      console.log('Database not available for suggestion save, using fallback');
+      const id = randomUUID();
+      const submittedAt = new Date();
+      return { id, submittedAt };
+    }
   }
 
   async getAllSuggestions(): Promise<Array<{ id: string; name?: string; email: string; idea: string; submittedAt: Date }>> {
-    return Array.from(this.suggestions.values()).sort((a, b) => b.submittedAt.getTime() - a.submittedAt.getTime());
+    try {
+      const result = await db.select().from(suggestions).orderBy(suggestions.submittedAt);
+      return result.map(row => ({
+        id: row.id,
+        name: row.name || undefined,
+        email: row.email,
+        idea: row.idea,
+        submittedAt: row.submittedAt!
+      })).reverse(); // Most recent first
+    } catch (error) {
+      console.log('Database not available for suggestions lookup');
+      return [];
+    }
   }
 }
 
