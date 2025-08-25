@@ -17,7 +17,7 @@ export default function About() {
                 className="w-12 h-12 rounded-xl shadow-sm border border-gray-100" 
                 data-testid="logo-icon" 
               />
-              <h1 className="text-2xl font-bold text-charcoal" data-testid="app-title">StoryGoggles</h1>
+              <h1 className="text-2xl font-bold text-purple-primary" data-testid="app-title">StoryGoggles</h1>
             </div>
             <Link href="/">
               <Button variant="ghost" className="flex items-center gap-2 text-purple-primary hover:text-purple-600" data-testid="link-home">
