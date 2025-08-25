@@ -103,13 +103,18 @@ export class PublisherClassifier {
     // Remove www. prefix and get base domain
     const cleanDomain = domain.replace(/^www\./, '').toLowerCase();
     
+    console.log(`[Publisher Classifier] Processing domain: "${domain}" → "${cleanDomain}", source: "${source}"`);
+    
     // Direct lookup in database
     if (this.publisherDatabase[cleanDomain]) {
+      console.log(`[Publisher Classifier] Found in database:`, this.publisherDatabase[cleanDomain]);
       return this.publisherDatabase[cleanDomain];
     }
     
     // Pattern matching for common cases
-    return this.classifyByPatterns(cleanDomain, source);
+    const result = this.classifyByPatterns(cleanDomain, source);
+    console.log(`[Publisher Classifier] Pattern matching result:`, result);
+    return result;
   }
   
   private static classifyByPatterns(domain: string, source?: string): PublisherInfo | null {
@@ -172,6 +177,7 @@ export class PublisherClassifier {
   }
 
   private static extractTVStationLocation(domain: string, source?: string): PublisherInfo | null {
+    console.log(`[TV Station Classifier] Checking domain: "${domain}" for TV station patterns`);
     // Known TV station domains with specific locations
     const tvStationLocations: Record<string, PublisherInfo> = {
       'kron4.com': { scope: 'city', location: 'San Francisco, CA' },
@@ -232,6 +238,7 @@ export class PublisherClassifier {
 
     // Direct lookup for known TV stations
     if (tvStationLocations[domain]) {
+      console.log(`[TV Station Classifier] Found direct match:`, tvStationLocations[domain]);
       return tvStationLocations[domain];
     }
 
@@ -274,15 +281,20 @@ export class PublisherClassifier {
     // Check for city names in domain
     for (const { pattern, location } of cityPatterns) {
       if (pattern.test(domain)) {
+        console.log(`[TV Station Classifier] Found city pattern match: ${pattern} → ${location}`);
         return { scope: 'city', location };
       }
     }
 
     // General TV station pattern check
-    if (domain.match(/^(k[a-z]{3}\d*|w[a-z]{3}\d*|fox\d+|abc\d+|nbc\d+|cbs\d+)/)) {
+    const tvPattern = /^(k[a-z]{3}\d*|w[a-z]{3}\d*|fox\d+|abc\d+|nbc\d+|cbs\d+)/;
+    if (domain.match(tvPattern)) {
+      console.log(`[TV Station Classifier] Matched general TV pattern for: ${domain}`);
       // Try to extract location from call letters or domain parts
       const locationHint = this.extractLocationFromCallSign(domain);
-      return { scope: 'city', location: locationHint || 'Local TV Station' };
+      const result = { scope: 'city' as PublisherScope, location: locationHint || 'Local TV Station' };
+      console.log(`[TV Station Classifier] General TV result:`, result);
+      return result;
     }
 
     return null;
