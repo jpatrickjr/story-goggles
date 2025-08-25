@@ -6,6 +6,12 @@ export interface ScrapedArticle {
   source: string;
   date: string | null;
   url: string;
+  titleValidation?: {
+    h1Text: string | null;
+    titleText: string | null;
+    ogTitle: string | null;
+    twitterTitle: string | null;
+  };
 }
 
 export interface ScrapedSocialPost {
@@ -32,13 +38,14 @@ export class ScraperService {
       const dom = new JSDOM(html);
       const document = dom.window.document;
 
-      // Extract headline
-      let headline = 
-        document.querySelector('h1')?.textContent ||
-        document.querySelector('[property="og:title"]')?.getAttribute('content') ||
-        document.querySelector('meta[name="twitter:title"]')?.getAttribute('content') ||
-        document.querySelector('title')?.textContent ||
-        'Headline not found';
+      // Extract headline from multiple sources for validation
+      const h1Text = document.querySelector('h1')?.textContent?.trim() || null;
+      const titleText = document.querySelector('title')?.textContent?.trim() || null;
+      const ogTitle = document.querySelector('[property="og:title"]')?.getAttribute('content')?.trim() || null;
+      const twitterTitle = document.querySelector('meta[name="twitter:title"]')?.getAttribute('content')?.trim() || null;
+      
+      // Choose best headline (priority: og:title > h1 > twitter:title > title tag)
+      const headline = ogTitle || h1Text || twitterTitle || titleText || 'Headline not found';
 
       // Extract content from article body, paragraphs, and key sections
       const contentSelectors = [
@@ -123,7 +130,14 @@ export class ScraperService {
         content: content.trim(),
         source: this.capitalizeSource(source),
         date,
-        url
+        url,
+        // Additional validation data
+        titleValidation: {
+          h1Text,
+          titleText,
+          ogTitle,
+          twitterTitle
+        }
       };
 
     } catch (error) {

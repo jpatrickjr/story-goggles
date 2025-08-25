@@ -1,4 +1,4 @@
-import { Download, ExternalLink, Star, Copy, Check, FileText } from "lucide-react";
+import { Download, ExternalLink, Star, Copy, Check, FileText, Shield, AlertCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { useState } from "react";
@@ -140,18 +140,53 @@ export default function AnalysisResults({ result, loading, onExport }: AnalysisR
             )}
           </div>
 
-          {/* Article Preview - only show for URL-based analysis */}
-          {result.articlePreview && result.sourceUrl && (
-            <div className="mb-4 p-4 bg-gray-50 rounded-lg border border-gray-200" data-testid="article-preview">
-              <div className="flex items-center gap-2 mb-2">
-                <FileText className="w-4 h-4 text-purple-primary" />
-                <span className="text-sm font-medium text-charcoal">Article Preview</span>
+          {/* Title Validation - only show for URL-based analysis */}
+          {result.titleValidation && result.sourceUrl && (
+            <div className="mb-4 p-4 bg-blue-50 rounded-lg border border-blue-200" data-testid="title-validation">
+              <div className="flex items-center gap-2 mb-3">
+                <Shield className="w-4 h-4 text-blue-600" />
+                <span className="text-sm font-medium text-blue-900">Headline Validation</span>
               </div>
-              <div className="text-sm text-gray-700 leading-relaxed" data-testid="article-preview-content">
-                {result.articlePreview}
+              
+              <div className="space-y-2">
+                <div className="text-xs font-medium text-blue-700 mb-2">Sources found on page:</div>
+                
+                {result.titleValidation.h1Text && (
+                  <div className="flex items-start gap-2" data-testid="validation-h1">
+                    <div className="text-xs bg-green-100 text-green-700 px-2 py-1 rounded font-medium">H1</div>
+                    <div className="text-sm text-gray-700 flex-1">{result.titleValidation.h1Text}</div>
+                  </div>
+                )}
+                
+                {result.titleValidation.ogTitle && (
+                  <div className="flex items-start gap-2" data-testid="validation-og">
+                    <div className="text-xs bg-blue-100 text-blue-700 px-2 py-1 rounded font-medium">OG</div>
+                    <div className="text-sm text-gray-700 flex-1">{result.titleValidation.ogTitle}</div>
+                  </div>
+                )}
+                
+                {result.titleValidation.twitterTitle && (
+                  <div className="flex items-start gap-2" data-testid="validation-twitter">
+                    <div className="text-xs bg-sky-100 text-sky-700 px-2 py-1 rounded font-medium">Twitter</div>
+                    <div className="text-sm text-gray-700 flex-1">{result.titleValidation.twitterTitle}</div>
+                  </div>
+                )}
+                
+                {result.titleValidation.titleText && (
+                  <div className="flex items-start gap-2" data-testid="validation-title">
+                    <div className="text-xs bg-gray-100 text-gray-700 px-2 py-1 rounded font-medium">Title</div>
+                    <div className="text-sm text-gray-700 flex-1">{result.titleValidation.titleText}</div>
+                  </div>
+                )}
               </div>
-              <div className="mt-2 text-xs text-gray-500">
-                First 500 characters from the scraped article content
+              
+              <div className="mt-3 pt-2 border-t border-blue-200">
+                <div className="flex items-center gap-2">
+                  <AlertCircle className="w-3 h-3 text-blue-600" />
+                  <div className="text-xs text-blue-700">
+                    Verify the detected headline matches one of these sources
+                  </div>
+                </div>
               </div>
             </div>
           )}

@@ -89,6 +89,12 @@ export const analysisResultSchema = z.object({
     snippets: z.array(z.string()),
   })).optional(),
   articlePreview: z.string().optional(), // First ~500 chars of article content for preview
+  titleValidation: z.object({
+    h1Text: z.string().nullable(),
+    titleText: z.string().nullable(),
+    ogTitle: z.string().nullable(),
+    twitterTitle: z.string().nullable(),
+  }).optional(), // Title validation data for headline verification
 });
 
 export type InsertAnalysisResult = z.infer<typeof analyzeArticleSchema | typeof analyzeSocialSchema>;

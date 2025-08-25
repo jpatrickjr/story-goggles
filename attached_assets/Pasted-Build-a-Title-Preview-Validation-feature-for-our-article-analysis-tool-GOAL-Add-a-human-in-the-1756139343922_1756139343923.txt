@@ -1,0 +1,137 @@
+Build a “Title Preview & Validation” feature for our article analysis tool.
+
+GOAL
+Add a human-in-the-loop preview screen that shows each URL’s detected article title with confidence, sources (JSON-LD, Open Graph, H1/H2, <title>), and quick controls to confirm/correct before export.
+
+SCOPE
+1) Backend extraction endpoint
+2) Frontend preview UI
+3) Confidence scoring & heuristics
+4) Logging & overrides
+5) Simple keyboard workflow
+
+TECH (pick what fits the repo; if unknown, default to Node + Express + React + Vite):
+- Node: express, node-fetch/axios, jsdom, cheerio, @mozilla/readability, extruct-like JSON-LD parsing via scanning <script type="application/ld+json">.
+- OR Python: FastAPI, httpx, lxml/BeautifulSoup4, newspaper3k/goose3, extruct for structured data.
+
+DATA MODEL
+TitleCandidate = {
+  source: "jsonld|og:title|twitter:title|h1_article|h1_header|h2_article|title_tag|aria_heading",
+  value: string,
+  score: number,          // 0..1 before penalties
+  penalties: string[],    // e.g. ["site_suffix", "too_long"]
+  context: { cssSelector?: string, snippet?: string }
+}
+
+TitleDecision = {
+  url: string,
+  canonicalUrl?: string,
+  fetchedAt: ISODateString,
+  candidates: TitleCandidate[],
+  chosen: { value: string, source: string, score: number },
+  byline?: string,
+  published?: ISODateString,
+  debug: { usedReadability: boolean, articleSelector?: string, log: string[] }
+}
+
+BACKEND /extract-title (POST { url })
+Steps:
+1) Fetch HTML (follow redirects; set common UA; 10s timeout).
+2) Parse structured data:
+   - JSON-LD: Article/NewsArticle -> headline|name; datePublished; author.name
+   - Microdata/RDFa: itemprop="headline"
+   - Meta: og:title, twitter:title
+3) Build DOM (jsdom). Identify ARTICLE ROOT:
+   - Prefer <article>, or Readability(document).article; capture byline/date if available.
+4) Heading harvest:
+   - First <h1> inside article root => source=h1_article
+   - If none, largest/first <h2> inside article root => h2_article
+   - Global <h1> in header/nav => mark as h1_header (low priority)
+   - [role="heading"][aria-level="1"] near byline/date
+5) <title> tag as fallback (strip “| SiteName”, “– SiteName”, “ • ” patterns).
+6) Normalize:
+   - Trim, collapse whitespace, remove trailing site suffixes, decode HTML entities.
+   - Reject if < 10 chars or > 140 chars (apply penalties, not hard fail).
+7) Score (before penalties):
+   - jsonld.headline: 0.90
+   - og:title: 0.85
+   - twitter:title: 0.80
+   - h1_article: 0.80
+   - h2_article: 0.70
+   - aria_heading: 0.65
+   - title_tag: 0.60
+   - h1_header: 0.40
+   Penalties (-0.05 each): duplicated with site name, all-caps, contains “404”, too short/long, trailing ellipsis.
+8) Choose top by score; if tie, prefer within article root, then structured data.
+9) Return TitleDecision JSON. Also include published date if detected:
+   - JSON-LD datePublished; meta[property="article:published_time"]; time/date elements near byline.
+
+FRONTEND UI (/preview-titles)
+Layout:
+- Left column: URL queue list with status chips (Detected ✓, Needs Review !, Error ✕, Edited ✎).
+- Right pane: “Title Review Card” with:
+  A) Final Title (editable input, 1-line; 140-char hard cap; live char count)
+  B) Confidence bar + source of chosen (e.g., “jsonld.headline • 0.87”)
+  C) Candidate Chips (click to replace): show value + source + score
+  D) Meta row: Published Date (detected or empty), Byline (if any), Canonical URL
+  E) Source Inspector (accordion): 
+     - Structured Data: jsonld.headline, og:title, twitter:title
+     - Headings in Article: h1/h2 with inline DOM snippet (first 120 chars) and CSS selector
+     - <title> tag (cleaned + raw)
+  F) Actions:
+     - Copy Title
+     - Copy “Title — Source” (for QA notes)
+     - “Mark Correct” ✓
+  G) Preview: social share mock (OG card) with chosen title + site domain
+
+Keyboard:
+- Enter: Mark Correct & go next
+- 1..6: pick candidate #n
+- E: edit title field focus
+- ⌘/Ctrl+C: copy title
+
+BATCH FLOW
+- Accept CSV/JSON of URLs (drag/drop or paste).
+- Process in parallel (max 4 at a time). Show progress & per-URL status.
+- Persist decisions to local IndexedDB (frontend) + /save-decisions endpoint (backend).
+
+VALIDATION & QA
+- If edited title deviates > 20 chars from top candidate, show soft warning.
+- Flag “suspicious” if chosen score < 0.65 OR only header H1 found => status “Needs Review”.
+- Show “Open Source” link (new tab) to visually confirm.
+
+EXPORTS
+- CSV & JSON:
+  - url, canonicalUrl, chosenTitle, chosenSource, chosenScore, published, byline, decidedBy (“auto|human”), decidedAt
+- “Copy Clean Title” button on each card.
+
+DOMAIN OVERRIDES (optional v1)
+- /overrides.json per-domain rules:
+  {
+    "nytimes.com": { "prefer": ["jsonld", "h1_article"], "strip": [" - The New York Times"] },
+    "medium.com": { "prefer": ["og:title", "h1_article"] }
+  }
+- Backend consults overrides before scoring tie-break.
+
+TEST CASES (acceptance)
+- Site with clean JSON-LD: returns that headline with ~0.90 score.
+- Site with styled DIV headline, no H1: returns og:title as chosen.
+- Site with global header H1 only: falls back to og:title or <title>.
+- AMP page: handles canonical->amp or amp->canonical fetch; still finds headline.
+- Paywalled content: still extracts from head tags (og:title) and returns with warning.
+
+NON-FUNCTIONAL
+- Timeouts surfaced as “Fetch Error” with retry.
+- All actions logged per URL (debug.log) for reproducibility.
+- Strict TypeScript types if using TS; otherwise JSDoc typedefs.
+
+NICE-TO-HAVES (if quick)
+- Toggle “Show raw HTML around chosen” (20 lines before/after).
+- “Auto-fix case” utility (Title Case except stopwords).
+- Display detected DATE next to title in queue list for faster scanning.
+
+DELIVERABLES
+- /api/extract-title endpoint
+- /preview-titles route + React components
+- Local storage of edits + /api/save-decisions
+- Minimal unit tests for normalization & scoring

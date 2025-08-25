@@ -42,6 +42,7 @@ export class AnalysisService {
     let articleContent: string;
     let metadata: { source: string; headline: string; date?: string };
     let articlePreview: string | undefined;
+    let titleValidation: any;
     
     if (url) {
       // URL-based analysis
@@ -54,6 +55,9 @@ export class AnalysisService {
       };
       // Create preview from first 500 characters of content
       articlePreview = article.content.substring(0, 500).trim() + (article.content.length > 500 ? '...' : '');
+      
+      // Pass through title validation data
+      titleValidation = article.titleValidation;
     } else if (manualContent) {
       // Manual content analysis
       articleContent = manualContent.content;
@@ -62,8 +66,9 @@ export class AnalysisService {
         headline: manualContent.headline,
         date: manualContent.date || undefined,
       };
-      // Don't include preview for manual content since user already has it
+      // Don't include preview or validation for manual content since user already has it
       articlePreview = undefined;
+      titleValidation = undefined;
     } else {
       throw new Error('Either URL or manual content must be provided');
     }
@@ -113,6 +118,7 @@ export class AnalysisService {
       breakoutBoxes,
       specialBreakouts,
       articlePreview,
+      titleValidation,
     };
     
     // Save and return result
