@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { Link2, Target, Type, AlertTriangle, HelpCircle } from "lucide-react";
+import { Link2, Target, Type, AlertTriangle, HelpCircle, Zap } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
@@ -135,6 +135,20 @@ export default function ArticleAnalyzer() {
     }
   };
 
+  const handleQuickAnalyze = () => {
+    if (keywords.length === 0) {
+      toast({
+        title: "Please add keywords",
+        description: "Add some keywords to track before analyzing your article.",
+        variant: "destructive",
+      });
+      return;
+    }
+    
+    // Use the same logic as the main analyze function
+    handleAnalyze();
+  };
+
   const handleExport = () => {
     if (!result) return;
 
@@ -212,14 +226,29 @@ export default function ArticleAnalyzer() {
           {/* URL Input */}
           {inputType === 'url' && (
             <div className="space-y-4" data-testid="url-input-section">
-              <Input
-                type="url"
-                placeholder="Paste article URL here..."
-                value={url}
-                onChange={(e) => setUrl(e.target.value)}
-                className="w-full px-4 py-4 border border-gray-200 rounded-xl focus:border-purple-focus focus:ring-0 text-gray-900 placeholder-gray-500 text-lg"
-                data-testid="input-article-url"
-              />
+              <div className="space-y-3">
+                <Input
+                  type="url"
+                  placeholder="Paste article URL here..."
+                  value={url}
+                  onChange={(e) => setUrl(e.target.value)}
+                  className="w-full px-4 py-4 border border-gray-200 rounded-xl focus:border-purple-focus focus:ring-0 text-gray-900 placeholder-gray-500 text-lg"
+                  data-testid="input-article-url"
+                />
+                {url.trim() && (
+                  <Button
+                    onClick={handleQuickAnalyze}
+                    disabled={analyzeMutation.isPending}
+                    className="bg-purple-100 hover:bg-purple-200 text-purple-700 font-medium py-2 px-4 rounded-lg transition-colors border border-purple-200"
+                    data-testid="button-quick-analyze-url"
+                  >
+                    <div className="flex items-center gap-2">
+                      <Zap className="w-4 h-4" />
+                      Quick Analyze
+                    </div>
+                  </Button>
+                )}
+              </div>
               <p className="text-xs text-gray-500">Supports news articles from most major publications</p>
             </div>
           )}
@@ -258,6 +287,19 @@ export default function ArticleAnalyzer() {
                 className="min-h-32 px-4 py-3 border border-gray-200 rounded-xl focus:border-purple-focus focus:ring-0 resize-none"
                 data-testid="textarea-manual-content"
               />
+              {manualContent.headline.trim() && manualContent.source.trim() && manualContent.content.trim() && (
+                <Button
+                  onClick={handleQuickAnalyze}
+                  disabled={analyzeMutation.isPending}
+                  className="bg-purple-100 hover:bg-purple-200 text-purple-700 font-medium py-2 px-4 rounded-lg transition-colors border border-purple-200"
+                  data-testid="button-quick-analyze-manual"
+                >
+                  <div className="flex items-center gap-2">
+                    <Zap className="w-4 h-4" />
+                    Quick Analyze
+                  </div>
+                </Button>
+              )}
               <p className="text-xs text-gray-500">Perfect for articles behind paywalls or when URL scraping fails</p>
             </div>
           )}
