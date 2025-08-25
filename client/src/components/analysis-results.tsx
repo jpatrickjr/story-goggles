@@ -1,4 +1,4 @@
-import { Download, ExternalLink, Star, Copy, Check } from "lucide-react";
+import { Download, ExternalLink, Star, Copy, Check, FileText } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { useState } from "react";
@@ -139,6 +139,22 @@ export default function AnalysisResults({ result, loading, onExport }: AnalysisR
               </div>
             )}
           </div>
+
+          {/* Article Preview - only show for URL-based analysis */}
+          {result.articlePreview && result.sourceUrl && (
+            <div className="mb-4 p-4 bg-gray-50 rounded-lg border border-gray-200" data-testid="article-preview">
+              <div className="flex items-center gap-2 mb-2">
+                <FileText className="w-4 h-4 text-purple-primary" />
+                <span className="text-sm font-medium text-charcoal">Article Preview</span>
+              </div>
+              <div className="text-sm text-gray-700 leading-relaxed" data-testid="article-preview-content">
+                {result.articlePreview}
+              </div>
+              <div className="mt-2 text-xs text-gray-500">
+                First 500 characters from the scraped article content
+              </div>
+            </div>
+          )}
 
           {/* Summary */}
           {result.summary && (

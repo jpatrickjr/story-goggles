@@ -41,6 +41,7 @@ export class AnalysisService {
   ): Promise<AnalysisResult> {
     let articleContent: string;
     let metadata: { source: string; headline: string; date?: string };
+    let articlePreview: string | undefined;
     
     if (url) {
       // URL-based analysis
@@ -51,6 +52,8 @@ export class AnalysisService {
         headline: article.headline,
         date: article.date || undefined,
       };
+      // Create preview from first 500 characters of content
+      articlePreview = article.content.substring(0, 500).trim() + (article.content.length > 500 ? '...' : '');
     } else if (manualContent) {
       // Manual content analysis
       articleContent = manualContent.content;
@@ -59,6 +62,8 @@ export class AnalysisService {
         headline: manualContent.headline,
         date: manualContent.date || undefined,
       };
+      // Don't include preview for manual content since user already has it
+      articlePreview = undefined;
     } else {
       throw new Error('Either URL or manual content must be provided');
     }
@@ -107,6 +112,7 @@ export class AnalysisService {
       keywordMatches,
       breakoutBoxes,
       specialBreakouts,
+      articlePreview,
     };
     
     // Save and return result

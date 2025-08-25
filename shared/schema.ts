@@ -88,6 +88,7 @@ export const analysisResultSchema = z.object({
     mentions: z.number(),
     snippets: z.array(z.string()),
   })).optional(),
+  articlePreview: z.string().optional(), // First ~500 chars of article content for preview
 });
 
 export type InsertAnalysisResult = z.infer<typeof analyzeArticleSchema | typeof analyzeSocialSchema>;
