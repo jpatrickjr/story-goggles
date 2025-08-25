@@ -207,7 +207,7 @@ export class AnalysisService {
       summary,
       keywordMatches,
       breakoutBoxes: [], // No breakout boxes for social posts
-      previewImage, // Use scraped preview image
+      previewImage: previewImage || undefined, // Use scraped preview image
     };
     
     // Save and return result
