@@ -14,7 +14,7 @@ export default function About() {
               <img 
                 src={logoUrl} 
                 alt="StoryGoggles Logo" 
-                className="w-10 h-10 rounded-xl" 
+                className="w-12 h-12 rounded-xl shadow-sm border border-gray-100" 
                 data-testid="logo-icon" 
               />
               <h1 className="text-2xl font-bold text-charcoal" data-testid="app-title">StoryGoggles</h1>
