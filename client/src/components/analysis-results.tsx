@@ -91,6 +91,18 @@ export default function AnalysisResults({ result, loading, onExport }: AnalysisR
       <div className="space-y-4">
         {/* Result Card */}
         <div className="border border-gray-100 rounded-xl p-4" data-testid="result-card">
+          {/* Preview Image for Social Posts */}
+          {result.type === 'social' && result.previewImage && (
+            <div className="mb-4" data-testid="social-preview-image">
+              <img
+                src={result.previewImage}
+                alt="Social media post preview"
+                className="w-full max-w-md mx-auto rounded-lg border border-gray-200 shadow-sm"
+                style={{ maxHeight: '300px', objectFit: 'contain' }}
+              />
+            </div>
+          )}
+
           {/* Source and Headline */}
           <div className="mb-3">
             {result.metadata.source && (

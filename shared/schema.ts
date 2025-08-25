@@ -91,6 +91,7 @@ export const analysisResultSchema = z.object({
     snippets: z.array(z.string()),
   })).optional(),
   articlePreview: z.string().optional(), // First ~500 chars of article content for preview
+  previewImage: z.string().optional(), // Base64 or URL for social media preview images
   titleValidation: z.object({
     h1Text: z.string().nullable(),
     titleText: z.string().nullable(),

@@ -22,6 +22,7 @@ export interface ScrapedSocialPost {
   platform: string;
   date: string | null;
   url: string;
+  previewImage: string | null; // Open Graph or Twitter Card image URL
 }
 
 export class ScraperService {
@@ -175,6 +176,9 @@ export class ScraperService {
 
       let content = '';
       let date: string | null = null;
+      
+      // Extract preview image from Open Graph or Twitter Card meta tags
+      const previewImage = this.extractPreviewImage(document);
 
       // Platform-specific content extraction
       switch (platform) {
@@ -204,13 +208,30 @@ export class ScraperService {
         content: content.trim(),
         platform,
         date,
-        url
+        url,
+        previewImage
       };
 
     } catch (error) {
       console.error('Social post scraping error:', error);
       throw new Error(`Failed to scrape social post: ${error instanceof Error ? error.message : 'Unknown error'}`);
     }
+  }
+
+  private extractPreviewImage(document: Document): string | null {
+    // Try Open Graph image first
+    const ogImage = document.querySelector('[property="og:image"]')?.getAttribute('content');
+    if (ogImage) return ogImage;
+    
+    // Try Twitter Card image
+    const twitterImage = document.querySelector('meta[name="twitter:image"]')?.getAttribute('content');
+    if (twitterImage) return twitterImage;
+    
+    // Try Twitter Card image:src
+    const twitterImageSrc = document.querySelector('meta[name="twitter:image:src"]')?.getAttribute('content');
+    if (twitterImageSrc) return twitterImageSrc;
+    
+    return null;
   }
 
   private detectPlatform(url: string): string {

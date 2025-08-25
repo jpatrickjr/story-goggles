@@ -142,6 +142,7 @@ export class AnalysisService {
     let platform: string;
     let date: string | null = null;
     let sourceUrl: string | undefined = url;
+    let previewImage: string | null = null;
 
     if (url) {
       // Scrape social post from URL
@@ -149,6 +150,9 @@ export class AnalysisService {
       content = socialPost.content;
       platform = socialPost.platform;
       date = socialPost.date;
+      
+      // Use scraped preview image for URL-based posts
+      previewImage = socialPost.previewImage;
     } else if (imageBase64) {
       // Analyze image
       const imageAnalysis = await openAIService.analyzeImage(imageBase64, keywords);
@@ -164,7 +168,7 @@ export class AnalysisService {
       // Increment counter
       await storage.incrementCounter('social');
       
-      // Create result for image analysis
+      // Create result for image analysis (use uploaded image as preview)
       const result: Omit<AnalysisResult, 'id'> = {
         type: 'social',
         sourceUrl,
@@ -175,6 +179,7 @@ export class AnalysisService {
         summary,
         keywordMatches,
         breakoutBoxes: [], // No breakout boxes for social posts
+        previewImage: `data:image/jpeg;base64,${imageBase64}`, // Store uploaded image as preview
       };
       
       return await storage.saveAnalysisResult(result);
@@ -191,7 +196,7 @@ export class AnalysisService {
     // Increment counter
     await storage.incrementCounter('social');
     
-    // Create result
+    // Create result for URL-based posts
     const result: Omit<AnalysisResult, 'id'> = {
       type: 'social',
       sourceUrl,
@@ -202,6 +207,7 @@ export class AnalysisService {
       summary,
       keywordMatches,
       breakoutBoxes: [], // No breakout boxes for social posts
+      previewImage, // Use scraped preview image
     };
     
     // Save and return result
