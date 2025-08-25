@@ -1,4 +1,5 @@
 import { JSDOM } from "jsdom";
+import { PublisherClassifier } from "./publisher-classifier";
 
 export interface ScrapedArticle {
   headline: string;
@@ -12,6 +13,8 @@ export interface ScrapedArticle {
     ogTitle: string | null;
     twitterTitle: string | null;
   };
+  publisherScope?: 'city' | 'state' | 'regional' | 'national' | 'international';
+  publisherLocation?: string;
 }
 
 export interface ScrapedSocialPost {
@@ -125,6 +128,9 @@ export class ScraperService {
         throw new Error('Unable to extract meaningful content from the article');
       }
 
+      // Classify publisher scope and location
+      const publisherInfo = PublisherClassifier.classifyPublisher(new URL(url).hostname, this.capitalizeSource(source));
+
       return {
         headline: headline.trim(),
         content: content.trim(),
@@ -137,7 +143,9 @@ export class ScraperService {
           titleText,
           ogTitle,
           twitterTitle
-        }
+        },
+        publisherScope: publisherInfo?.scope,
+        publisherLocation: publisherInfo?.location
       };
 
     } catch (error) {

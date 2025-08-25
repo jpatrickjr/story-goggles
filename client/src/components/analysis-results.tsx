@@ -1,4 +1,4 @@
-import { Download, ExternalLink, Star, Copy, Check, FileText, Shield, AlertCircle } from "lucide-react";
+import { Download, ExternalLink, Star, Copy, Check, FileText, Shield, AlertCircle, MapPin, Globe } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { useState } from "react";
@@ -111,6 +111,31 @@ export default function AnalysisResults({ result, loading, onExport }: AnalysisR
                     <Copy className="w-3 h-3 text-purple-primary hover:text-purple-600" />
                   )}
                 </Button>
+                
+                {/* Publisher Scope & Location */}
+                {result.metadata.publisherScope && (
+                  <div className="flex items-center gap-1 ml-2" data-testid="publisher-info">
+                    {result.metadata.publisherScope === 'international' ? (
+                      <Globe className="w-3 h-3 text-blue-600" />
+                    ) : (
+                      <MapPin className="w-3 h-3 text-green-600" />
+                    )}
+                    <span className={`text-xs px-2 py-0.5 rounded-full font-medium ${
+                      result.metadata.publisherScope === 'international' ? 'bg-blue-100 text-blue-700' :
+                      result.metadata.publisherScope === 'national' ? 'bg-purple-100 text-purple-700' :
+                      result.metadata.publisherScope === 'regional' ? 'bg-green-100 text-green-700' :
+                      result.metadata.publisherScope === 'state' ? 'bg-yellow-100 text-yellow-700' :
+                      'bg-orange-100 text-orange-700'
+                    }`} data-testid="publisher-scope">
+                      {result.metadata.publisherScope.charAt(0).toUpperCase() + result.metadata.publisherScope.slice(1)}
+                    </span>
+                    {result.metadata.publisherLocation && (
+                      <span className="text-xs text-gray-500" data-testid="publisher-location">
+                        {result.metadata.publisherLocation}
+                      </span>
+                    )}
+                  </div>
+                )}
               </div>
             )}
             {result.metadata.headline && (

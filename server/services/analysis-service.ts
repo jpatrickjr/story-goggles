@@ -40,7 +40,13 @@ export class AnalysisService {
     specialTerms?: string[]
   ): Promise<AnalysisResult> {
     let articleContent: string;
-    let metadata: { source: string; headline: string; date?: string };
+    let metadata: { 
+      source: string; 
+      headline: string; 
+      date?: string;
+      publisherScope?: 'city' | 'state' | 'regional' | 'national' | 'international';
+      publisherLocation?: string;
+    };
     let articlePreview: string | undefined;
     let titleValidation: any;
     
@@ -52,6 +58,8 @@ export class AnalysisService {
         source: article.source,
         headline: article.headline,
         date: article.date || undefined,
+        publisherScope: article.publisherScope,
+        publisherLocation: article.publisherLocation,
       };
       // Create preview from first 500 characters of content
       articlePreview = article.content.substring(0, 500).trim() + (article.content.length > 500 ? '...' : '');

@@ -75,6 +75,8 @@ export const analysisResultSchema = z.object({
     headline: z.string().optional(),
     date: z.string().optional(),
     platform: z.string().optional(),
+    publisherScope: z.enum(['city', 'state', 'regional', 'national', 'international']).optional(),
+    publisherLocation: z.string().optional(), // e.g., "New York, NY" or "United States"
   }),
   summary: z.string(),
   keywordMatches: z.array(keywordMatchSchema),
