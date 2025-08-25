@@ -77,6 +77,7 @@ export const analysisResultSchema = z.object({
     platform: z.string().optional(),
     publisherScope: z.enum(['city', 'state', 'regional', 'national', 'international']).optional(),
     publisherLocation: z.string().optional(), // e.g., "New York, NY" or "United States"
+    ogDescription: z.string().optional(), // Open Graph description for social posts
   }),
   summary: z.string(),
   keywordMatches: z.array(keywordMatchSchema),

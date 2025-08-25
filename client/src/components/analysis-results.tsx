@@ -231,6 +231,14 @@ export default function AnalysisResults({ result, loading, onExport }: AnalysisR
             </div>
           )}
 
+          {/* OG Description for Social Posts */}
+          {result.type === 'social' && result.metadata.ogDescription && (
+            <div className="bg-green-50 border border-green-200 rounded-lg p-3 mb-3" data-testid="og-description">
+              <h4 className="text-xs font-medium text-green-700 mb-1">POST DESCRIPTION</h4>
+              <p className="text-sm text-gray-700">{result.metadata.ogDescription}</p>
+            </div>
+          )}
+
           {/* Summary */}
           {result.summary && (
             <div className="bg-blue-50 border border-blue-200 rounded-lg p-3 mb-3" data-testid="result-summary">

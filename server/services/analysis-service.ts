@@ -143,6 +143,7 @@ export class AnalysisService {
     let date: string | null = null;
     let sourceUrl: string | undefined = url;
     let previewImage: string | null = null;
+    let ogDescription: string | null = null;
 
     if (url) {
       // Scrape social post from URL
@@ -151,8 +152,9 @@ export class AnalysisService {
       platform = socialPost.platform;
       date = socialPost.date;
       
-      // Use scraped preview image for URL-based posts
+      // Use scraped preview image and description for URL-based posts
       previewImage = socialPost.previewImage;
+      ogDescription = socialPost.ogDescription;
     } else if (imageBase64) {
       // Analyze image
       const imageAnalysis = await openAIService.analyzeImage(imageBase64, keywords);
@@ -203,6 +205,7 @@ export class AnalysisService {
       metadata: {
         platform,
         date: date || undefined,
+        ogDescription: ogDescription || undefined,
       },
       summary,
       keywordMatches,

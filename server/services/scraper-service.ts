@@ -23,6 +23,7 @@ export interface ScrapedSocialPost {
   date: string | null;
   url: string;
   previewImage: string | null; // Open Graph or Twitter Card image URL
+  ogDescription: string | null; // Open Graph description for additional context
 }
 
 export class ScraperService {
@@ -177,8 +178,9 @@ export class ScraperService {
       let content = '';
       let date: string | null = null;
       
-      // Extract preview image from Open Graph or Twitter Card meta tags
+      // Extract preview image and description from Open Graph or Twitter Card meta tags
       const previewImage = this.extractPreviewImage(document);
+      const ogDescription = this.extractOgDescription(document);
 
       // Platform-specific content extraction
       switch (platform) {
@@ -209,7 +211,8 @@ export class ScraperService {
         platform,
         date,
         url,
-        previewImage
+        previewImage,
+        ogDescription
       };
 
     } catch (error) {
@@ -230,6 +233,22 @@ export class ScraperService {
     // Try Twitter Card image:src
     const twitterImageSrc = document.querySelector('meta[name="twitter:image:src"]')?.getAttribute('content');
     if (twitterImageSrc) return twitterImageSrc;
+    
+    return null;
+  }
+
+  private extractOgDescription(document: Document): string | null {
+    // Try Open Graph description first
+    const ogDescription = document.querySelector('[property="og:description"]')?.getAttribute('content');
+    if (ogDescription) return ogDescription;
+    
+    // Try Twitter Card description
+    const twitterDescription = document.querySelector('meta[name="twitter:description"]')?.getAttribute('content');
+    if (twitterDescription) return twitterDescription;
+    
+    // Try standard meta description
+    const metaDescription = document.querySelector('meta[name="description"]')?.getAttribute('content');
+    if (metaDescription) return metaDescription;
     
     return null;
   }
