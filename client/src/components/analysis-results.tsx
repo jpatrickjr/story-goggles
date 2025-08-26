@@ -42,13 +42,13 @@ export default function AnalysisResults({ result, loading, onExport }: AnalysisR
   };
   if (loading) {
     return (
-      <div className="bg-white rounded-2xl border border-gray-200 p-6 shadow-sm" data-testid="analysis-loading">
+      <div className="bg-white rounded-2xl border border-gray-200 p-4 sm:p-6 shadow-sm" data-testid="analysis-loading">
         <div className="animate-pulse">
-          <div className="h-6 bg-gray-200 rounded w-1/2 mb-4"></div>
-          <div className="space-y-3">
-            <div className="h-4 bg-gray-200 rounded"></div>
-            <div className="h-4 bg-gray-200 rounded w-3/4"></div>
-            <div className="h-20 bg-gray-200 rounded"></div>
+          <div className="h-5 sm:h-6 bg-gray-200 rounded w-1/2 mb-3 sm:mb-4"></div>
+          <div className="space-y-2 sm:space-y-3">
+            <div className="h-3 sm:h-4 bg-gray-200 rounded"></div>
+            <div className="h-3 sm:h-4 bg-gray-200 rounded w-3/4"></div>
+            <div className="h-16 sm:h-20 bg-gray-200 rounded"></div>
           </div>
         </div>
       </div>
@@ -57,13 +57,13 @@ export default function AnalysisResults({ result, loading, onExport }: AnalysisR
 
   if (!result) {
     return (
-      <div className="bg-white rounded-2xl border border-gray-200 p-6 shadow-sm" data-testid="analysis-empty">
-        <h3 className="text-lg font-semibold text-charcoal mb-4 flex items-center gap-2">
+      <div className="bg-white rounded-2xl border border-gray-200 p-4 sm:p-6 shadow-sm" data-testid="analysis-empty">
+        <h3 className="text-base sm:text-lg font-semibold text-charcoal mb-3 sm:mb-4 flex items-center gap-2">
           📊 Analysis Results
         </h3>
-        <div className="text-center text-gray-400 py-8">
-          <div className="text-4xl mb-4">🔍</div>
-          <p className="text-sm">Enter content to begin analysis</p>
+        <div className="text-center text-gray-400 py-6 sm:py-8">
+          <div className="text-3xl sm:text-4xl mb-3 sm:mb-4">🔍</div>
+          <p className="text-xs sm:text-sm">Enter content to begin analysis</p>
         </div>
       </div>
     );
@@ -83,12 +83,12 @@ export default function AnalysisResults({ result, loading, onExport }: AnalysisR
   };
 
   return (
-    <div className="bg-white rounded-2xl border border-gray-200 p-6 shadow-sm" data-testid="analysis-results">
-      <h3 className="text-lg font-semibold text-charcoal mb-4 flex items-center gap-2">
+    <div className="bg-white rounded-2xl border border-gray-200 p-4 sm:p-6 shadow-sm" data-testid="analysis-results">
+      <h3 className="text-base sm:text-lg font-semibold text-charcoal mb-3 sm:mb-4 flex items-center gap-2">
         📊 Analysis Results
       </h3>
 
-      <div className="space-y-4">
+      <div className="space-y-3 sm:space-y-4">
         {/* Result Card */}
         <div className="border border-gray-100 rounded-xl p-4" data-testid="result-card">
           {/* Preview Image for Social Posts */}

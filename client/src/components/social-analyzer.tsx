@@ -163,9 +163,9 @@ export default function SocialAnalyzer() {
   };
 
   return (
-    <div className="max-w-4xl mx-auto space-y-8">
+    <div className="max-w-4xl mx-auto space-y-6 sm:space-y-8">
       {/* Input Section */}
-      <div className="space-y-6">
+      <div className="space-y-4 sm:space-y-6">
         {/* Keywords Input */}
         <KeywordManager
           keywords={keywords}
@@ -174,17 +174,17 @@ export default function SocialAnalyzer() {
         />
 
         {/* Social Post Input Options */}
-        <div className="bg-white rounded-2xl border border-gray-200 p-6 shadow-sm" data-testid="social-input">
-          <h3 className="text-lg font-semibold text-charcoal mb-4 flex items-center gap-2">
-            <Share2 className="text-purple-primary" />
+        <div className="bg-white rounded-2xl border border-gray-200 p-4 sm:p-6 shadow-sm" data-testid="social-input">
+          <h3 className="text-base sm:text-lg font-semibold text-charcoal mb-3 sm:mb-4 flex items-center gap-2">
+            <Share2 className="text-purple-primary w-4 h-4 sm:w-5 sm:h-5" />
             Social Post Input
           </h3>
           
           {/* Tab switcher for URL vs Upload */}
-          <div className="flex bg-gray-100 rounded-lg p-1 mb-4" data-testid="input-type-toggle">
+          <div className="flex bg-gray-100 rounded-lg p-1 mb-3 sm:mb-4" data-testid="input-type-toggle">
             <Button
               variant={inputType === 'url' ? 'default' : 'ghost'}
-              className={`flex-1 py-2 px-4 rounded-md font-medium text-sm ${
+              className={`flex-1 py-2 px-2 sm:px-4 rounded-md font-medium text-xs sm:text-sm ${
                 inputType === 'url' 
                   ? 'bg-white text-gray-900 shadow-sm' 
                   : 'text-gray-600 hover:text-gray-900'
@@ -192,12 +192,13 @@ export default function SocialAnalyzer() {
               onClick={() => setInputType('url')}
               data-testid="button-url-input"
             >
-              <Link2 className="w-4 h-4 mr-1" />
-              Post URL
+              <Link2 className="w-3 h-3 sm:w-4 sm:h-4 mr-1" />
+              <span className="hidden sm:inline">Post URL</span>
+              <span className="sm:hidden">URL</span>
             </Button>
             <Button
               variant={inputType === 'upload' ? 'default' : 'ghost'}
-              className={`flex-1 py-2 px-4 rounded-md font-medium text-sm ${
+              className={`flex-1 py-2 px-2 sm:px-4 rounded-md font-medium text-xs sm:text-sm ${
                 inputType === 'upload' 
                   ? 'bg-white text-gray-900 shadow-sm' 
                   : 'text-gray-600 hover:text-gray-900'
@@ -205,8 +206,9 @@ export default function SocialAnalyzer() {
               onClick={() => setInputType('upload')}
               data-testid="button-upload-input"
             >
-              <Image className="w-4 h-4 mr-1" />
-              Screenshot Upload
+              <Image className="w-3 h-3 sm:w-4 sm:h-4 mr-1" />
+              <span className="hidden sm:inline">Screenshot Upload</span>
+              <span className="sm:hidden">Upload</span>
             </Button>
           </div>
 
@@ -218,7 +220,7 @@ export default function SocialAnalyzer() {
                 placeholder="Paste social media post URL..."
                 value={url}
                 onChange={(e) => setUrl(e.target.value)}
-                className="w-full px-4 py-4 border border-gray-200 rounded-xl focus:border-purple-focus focus:ring-0 text-gray-900 placeholder-gray-500 text-lg"
+                className="w-full px-3 sm:px-4 py-3 sm:py-4 border border-gray-200 rounded-xl focus:border-purple-focus focus:ring-0 text-gray-900 placeholder-gray-500 text-base sm:text-lg"
                 data-testid="input-social-url"
               />
               <p className="text-xs text-gray-500">Supports X (Twitter), Facebook, LinkedIn, Instagram public posts</p>
@@ -229,12 +231,12 @@ export default function SocialAnalyzer() {
           {inputType === 'upload' && (
             <div className="space-y-4" data-testid="upload-input-section">
               <div 
-                className="border-2 border-dashed border-gray-300 rounded-xl p-8 text-center hover:border-purple-primary hover:bg-purple-50 transition-colors cursor-pointer"
+                className="border-2 border-dashed border-gray-300 rounded-xl p-6 sm:p-8 text-center hover:border-purple-primary hover:bg-purple-50 transition-colors cursor-pointer"
                 onClick={() => fileInputRef.current?.click()}
                 data-testid="upload-zone"
               >
-                <Upload className="text-gray-400 text-3xl mb-4 mx-auto" />
-                <p className="text-gray-600 mb-2">
+                <Upload className="text-gray-400 w-8 h-8 sm:w-12 sm:h-12 mb-3 sm:mb-4 mx-auto" />
+                <p className="text-sm sm:text-base text-gray-600 mb-2">
                   {uploadedFile ? uploadedFile.name : "Drop screenshot here or click to browse"}
                 </p>
                 <p className="text-xs text-gray-500">Supports PNG, JPG, JPEG files</p>
@@ -253,10 +255,10 @@ export default function SocialAnalyzer() {
           <Button
             onClick={handleAnalyze}
             disabled={analyzeMutation.isPending}
-            className="w-full bg-purple-primary hover:bg-purple-600 text-white font-medium py-4 px-6 rounded-xl transition-colors shadow-purple mt-4"
+            className="w-full bg-purple-primary hover:bg-purple-600 text-white font-medium py-3 sm:py-4 px-4 sm:px-6 rounded-xl transition-colors shadow-purple mt-3 sm:mt-4 text-sm sm:text-base"
             data-testid="button-analyze-social"
           >
-            <div className="flex items-center gap-2">
+            <div className="flex items-center justify-center gap-2">
               🔍 {analyzeMutation.isPending ? "Analyzing..." : "Analyze Social Post"}
             </div>
           </Button>

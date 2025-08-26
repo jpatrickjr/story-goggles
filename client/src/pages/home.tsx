@@ -20,26 +20,26 @@ export default function Home() {
       <header className="bg-white border-b border-gray-100 sticky top-0 z-50" data-testid="header">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex items-center justify-between h-16">
-            <div className="flex items-center space-x-3">
+            <div className="flex items-center space-x-2 sm:space-x-3">
               <img 
                 src={logoUrl} 
                 alt="StoryGoggles Logo" 
-                className="w-12 h-12 rounded-xl shadow-sm border border-gray-100" 
+                className="w-10 h-10 sm:w-12 sm:h-12 rounded-xl shadow-sm border border-gray-100" 
                 data-testid="logo-icon" 
               />
-              <h1 className="text-2xl font-bold text-purple-primary" data-testid="app-title">StoryGoggles</h1>
+              <h1 className="text-lg sm:text-2xl font-bold text-purple-primary" data-testid="app-title">StoryGoggles</h1>
             </div>
-            <nav className="flex space-x-8">
+            <nav className="flex space-x-4 sm:space-x-8">
               <Link 
                 href="/suggestions" 
-                className="text-gray-600 hover:text-purple-primary transition-colors" 
+                className="text-sm sm:text-base text-gray-600 hover:text-purple-primary transition-colors" 
                 data-testid="link-suggestions"
               >
                 Suggestions
               </Link>
               <Link 
                 href="/about" 
-                className="text-gray-600 hover:text-purple-primary transition-colors" 
+                className="text-sm sm:text-base text-gray-600 hover:text-purple-primary transition-colors" 
                 data-testid="link-about"
               >
                 About
@@ -50,14 +50,14 @@ export default function Home() {
       </header>
 
       {/* Main Content */}
-      <main className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      <main className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-8">
         {/* Tool Tabs */}
-        <div className="mb-8" data-testid="tool-tabs">
+        <div className="mb-6 sm:mb-8" data-testid="tool-tabs">
           <div className="border-b border-gray-200">
-            <nav className="-mb-px flex space-x-8">
+            <nav className="-mb-px flex">
               <Button
                 variant="ghost"
-                className={`py-4 px-1 border-b-2 font-medium text-sm ${
+                className={`flex-1 sm:flex-none py-3 sm:py-4 px-2 sm:px-4 border-b-2 font-medium text-xs sm:text-sm ${
                   activeTab === 'article'
                     ? 'border-purple-primary text-purple-primary'
                     : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
@@ -65,11 +65,12 @@ export default function Home() {
                 onClick={() => setActiveTab('article')}
                 data-testid="tab-article"
               >
-                📰 Article Analyzer
+                <span className="hidden sm:inline">📰 Article Analyzer</span>
+                <span className="sm:hidden">📰 Article</span>
               </Button>
               <Button
                 variant="ghost"
-                className={`py-4 px-1 border-b-2 font-medium text-sm ${
+                className={`flex-1 sm:flex-none py-3 sm:py-4 px-2 sm:px-4 border-b-2 font-medium text-xs sm:text-sm ml-4 sm:ml-8 ${
                   activeTab === 'social'
                     ? 'border-purple-primary text-purple-primary'
                     : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
@@ -77,19 +78,20 @@ export default function Home() {
                 onClick={() => setActiveTab('social')}
                 data-testid="tab-social"
               >
-                📸 Social Post Snapshot
+                <span className="hidden sm:inline">📸 Social Post Snapshot</span>
+                <span className="sm:hidden">📸 Social</span>
               </Button>
             </nav>
           </div>
         </div>
 
         {/* Usage Stats */}
-        <div className="mb-6 text-center" data-testid="usage-stats">
-          <p className="text-sm text-gray-600">
+        <div className="mb-4 sm:mb-6 text-center" data-testid="usage-stats">
+          <p className="text-xs sm:text-sm text-gray-600 px-2">
             <span className="font-semibold text-purple-primary" data-testid="counter-display">
               {activeTab === 'article' ? (counters?.article || 0) : (counters?.social || 0)}
             </span>
-            {' '}social listening professionals used this {activeTab === 'article' ? 'Article Analyzer' : 'Social Post Snapshot'}
+            {' '}professionals used this {activeTab === 'article' ? 'Article Analyzer' : 'Social Post Snapshot'}
           </p>
         </div>
 
@@ -98,18 +100,18 @@ export default function Home() {
       </main>
 
       {/* Footer */}
-      <footer className="bg-mist-gray border-t border-gray-100 mt-16" data-testid="footer">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center space-x-3">
+      <footer className="bg-mist-gray border-t border-gray-100 mt-8 sm:mt-16" data-testid="footer">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+          <div className="flex flex-col sm:flex-row items-center justify-between space-y-4 sm:space-y-0">
+            <div className="flex items-center space-x-2 sm:space-x-3">
               <img 
                 src={logoUrl} 
                 alt="StoryGoggles Logo" 
-                className="w-10 h-10 rounded-lg shadow-sm border border-gray-100" 
+                className="w-8 h-8 sm:w-10 sm:h-10 rounded-lg shadow-sm border border-gray-100" 
               />
-              <span className="text-purple-primary font-medium">StoryGoggles</span>
+              <span className="text-purple-primary font-medium text-sm sm:text-base">StoryGoggles</span>
             </div>
-            <div className="text-sm text-gray-600">
+            <div className="text-xs sm:text-sm text-gray-600 text-center sm:text-left">
               Free social listening analysis tool for communication professionals
             </div>
           </div>

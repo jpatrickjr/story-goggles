@@ -183,13 +183,13 @@ export default function ArticleAnalyzer() {
   };
 
   return (
-    <div className="max-w-4xl mx-auto space-y-8">
+    <div className="max-w-4xl mx-auto space-y-6 sm:space-y-8">
       {/* Input Section */}
-      <div className="space-y-6">
+      <div className="space-y-4 sm:space-y-6">
         {/* 1. Article Input Options */}
-        <div className="bg-white rounded-2xl border border-gray-200 p-6 shadow-sm" data-testid="article-input">
-          <h3 className="text-lg font-semibold text-charcoal mb-4 flex items-center gap-2">
-            <Link2 className="text-purple-primary" />
+        <div className="bg-white rounded-2xl border border-gray-200 p-4 sm:p-6 shadow-sm" data-testid="article-input">
+          <h3 className="text-base sm:text-lg font-semibold text-charcoal mb-3 sm:mb-4 flex items-center gap-2">
+            <Link2 className="text-purple-primary w-4 h-4 sm:w-5 sm:h-5" />
             Article Input
           </h3>
           

@@ -41,28 +41,29 @@ export default function KeywordManager({ keywords, onKeywordsChange, placeholder
   };
 
   return (
-    <div className="bg-mist-gray rounded-2xl p-6" data-testid="keyword-manager">
-      <h3 className="text-lg font-semibold text-charcoal mb-4 flex items-center gap-2">
+    <div className="bg-mist-gray rounded-2xl p-4 sm:p-6" data-testid="keyword-manager">
+      <h3 className="text-base sm:text-lg font-semibold text-charcoal mb-3 sm:mb-4 flex items-center gap-2">
         🏷️ Keywords to Track
       </h3>
       <div className="space-y-3">
-        <div className="flex gap-2">
+        <div className="flex flex-col sm:flex-row gap-2">
           <Input
             type="text"
             placeholder={placeholder}
             value={inputValue}
             onChange={(e) => setInputValue(e.target.value)}
             onKeyPress={handleKeyPress}
-            className="flex-1 px-4 py-3 border border-gray-200 rounded-xl focus:border-purple-focus focus:ring-0 text-gray-900 placeholder-gray-500"
+            className="flex-1 px-3 sm:px-4 py-3 border border-gray-200 rounded-xl focus:border-purple-focus focus:ring-0 text-gray-900 placeholder-gray-500 text-sm sm:text-base"
             data-testid="input-keyword"
           />
           <Button
             onClick={addKeyword}
             disabled={!inputValue.trim()}
-            className="bg-purple-primary hover:bg-purple-600 text-white px-4"
+            className="bg-purple-primary hover:bg-purple-600 text-white px-4 py-3 sm:py-2 w-full sm:w-auto"
             data-testid="button-add-keyword"
           >
-            <Plus className="w-4 h-4" />
+            <Plus className="w-4 h-4 mr-2 sm:mr-0" />
+            <span className="sm:hidden">Add Keywords</span>
           </Button>
         </div>
         
@@ -71,7 +72,7 @@ export default function KeywordManager({ keywords, onKeywordsChange, placeholder
             <Badge
               key={index}
               variant="secondary"
-              className="bg-lavender-accent text-purple-primary px-3 py-1 rounded-full text-sm flex items-center gap-1"
+              className="bg-lavender-accent text-purple-primary px-2 sm:px-3 py-1 rounded-full text-xs sm:text-sm flex items-center gap-1"
               data-testid={`keyword-${index}`}
             >
               {keyword}
