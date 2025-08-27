@@ -53,13 +53,13 @@ export default function KeywordManager({ keywords, onKeywordsChange, placeholder
             value={inputValue}
             onChange={(e) => setInputValue(e.target.value)}
             onKeyPress={handleKeyPress}
-            className="flex-1 px-3 sm:px-4 py-3 border border-gray-200 rounded-xl focus:border-purple-focus focus:ring-0 text-gray-900 placeholder-gray-500 text-sm sm:text-base"
+            className="flex-1 px-3 sm:px-4 py-4 sm:py-3 border border-gray-200 rounded-xl focus:border-purple-focus focus:ring-0 text-gray-900 placeholder-gray-500 text-sm sm:text-base min-h-[48px]"
             data-testid="input-keyword"
           />
           <Button
             onClick={addKeyword}
             disabled={!inputValue.trim()}
-            className="bg-purple-primary hover:bg-purple-600 text-white px-4 py-3 sm:py-2 w-full sm:w-auto"
+            className="bg-purple-primary hover:bg-purple-600 text-white px-4 py-4 sm:py-2 w-full sm:w-auto min-h-[48px] flex items-center justify-center"
             data-testid="button-add-keyword"
           >
             <Plus className="w-4 h-4 mr-2 sm:mr-0" />

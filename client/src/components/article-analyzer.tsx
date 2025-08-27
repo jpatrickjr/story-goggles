@@ -183,7 +183,7 @@ export default function ArticleAnalyzer() {
   };
 
   return (
-    <div className="max-w-4xl mx-auto space-y-6 sm:space-y-8">
+    <div className="max-w-4xl mx-auto space-y-4 sm:space-y-6">
       {/* Input Section */}
       <div className="space-y-4 sm:space-y-6">
         {/* 1. Article Input Options */}
@@ -313,7 +313,7 @@ export default function ArticleAnalyzer() {
         />
 
         {/* 3. Special Keyword Breakout */}
-        <div className="bg-white rounded-2xl border border-gray-200 p-6 shadow-sm" data-testid="special-breakout">
+        <div className="bg-white rounded-2xl border border-gray-200 p-4 sm:p-6 shadow-sm" data-testid="special-breakout">
           <div className="flex items-center gap-3 mb-4">
             <Checkbox
               id="special-enabled"
@@ -346,14 +346,14 @@ export default function ArticleAnalyzer() {
         </div>
 
         {/* 4. Analyze Article Button */}
-        <div className="bg-white rounded-2xl border border-gray-200 p-6 shadow-sm">
+        <div className="bg-white rounded-2xl border border-gray-200 p-4 sm:p-6 shadow-sm">
           <Button
             onClick={handleAnalyze}
             disabled={analyzeMutation.isPending}
-            className="w-full bg-purple-primary hover:bg-purple-600 text-white font-medium py-4 px-6 rounded-xl transition-colors shadow-purple"
+            className="w-full bg-purple-primary hover:bg-purple-600 text-white font-medium py-4 sm:py-4 px-6 rounded-xl transition-colors shadow-purple min-h-[56px] text-base sm:text-lg"
             data-testid="button-analyze-article"
           >
-            <div className="flex items-center gap-2">
+            <div className="flex items-center justify-center gap-2">
               🔍 {analyzeMutation.isPending ? "Analyzing..." : "Analyze Article"}
             </div>
           </Button>

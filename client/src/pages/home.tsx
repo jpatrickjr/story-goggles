@@ -18,28 +18,28 @@ export default function Home() {
     <div className="min-h-screen bg-white font-calibri">
       {/* Header */}
       <header className="bg-white border-b border-gray-100 sticky top-0 z-50" data-testid="header">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center justify-between h-16">
-            <div className="flex items-center space-x-2 sm:space-x-3">
+        <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
+          <div className="flex items-center justify-between h-14 sm:h-16">
+            <div className="flex items-center space-x-1.5 sm:space-x-3">
               <img 
                 src={logoUrl} 
                 alt="StoryGoggles Logo" 
-                className="w-10 h-10 sm:w-12 sm:h-12 rounded-xl shadow-sm border border-gray-100" 
+                className="w-8 h-8 sm:w-12 sm:h-12 rounded-xl shadow-sm border border-gray-100" 
                 data-testid="logo-icon" 
               />
-              <h1 className="text-lg sm:text-2xl font-bold text-purple-primary" data-testid="app-title">StoryGoggles</h1>
+              <h1 className="text-base sm:text-2xl font-bold text-purple-primary" data-testid="app-title">StoryGoggles</h1>
             </div>
-            <nav className="flex space-x-4 sm:space-x-8">
+            <nav className="flex space-x-3 sm:space-x-8">
               <Link 
                 href="/suggestions" 
-                className="text-sm sm:text-base text-gray-600 hover:text-purple-primary transition-colors" 
+                className="text-xs sm:text-base text-gray-600 hover:text-purple-primary transition-colors px-1 py-1" 
                 data-testid="link-suggestions"
               >
                 Suggestions
               </Link>
               <Link 
                 href="/about" 
-                className="text-sm sm:text-base text-gray-600 hover:text-purple-primary transition-colors" 
+                className="text-xs sm:text-base text-gray-600 hover:text-purple-primary transition-colors px-1 py-1" 
                 data-testid="link-about"
               >
                 About
@@ -50,7 +50,7 @@ export default function Home() {
       </header>
 
       {/* Main Content */}
-      <main className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-8">
+      <main className="max-w-6xl mx-auto px-3 sm:px-6 lg:px-8 py-3 sm:py-8">
         {/* Tool Tabs */}
         <div className="mb-6 sm:mb-8" data-testid="tool-tabs">
           <div className="border-b border-gray-200">
@@ -100,18 +100,18 @@ export default function Home() {
       </main>
 
       {/* Footer */}
-      <footer className="bg-mist-gray border-t border-gray-100 mt-8 sm:mt-16" data-testid="footer">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
-          <div className="flex flex-col sm:flex-row items-center justify-between space-y-4 sm:space-y-0">
+      <footer className="bg-mist-gray border-t border-gray-100 mt-6 sm:mt-16" data-testid="footer">
+        <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-4 sm:py-8">
+          <div className="flex flex-col sm:flex-row items-center justify-between space-y-3 sm:space-y-0">
             <div className="flex items-center space-x-2 sm:space-x-3">
               <img 
                 src={logoUrl} 
                 alt="StoryGoggles Logo" 
-                className="w-8 h-8 sm:w-10 sm:h-10 rounded-lg shadow-sm border border-gray-100" 
+                className="w-7 h-7 sm:w-10 sm:h-10 rounded-lg shadow-sm border border-gray-100" 
               />
               <span className="text-purple-primary font-medium text-sm sm:text-base">StoryGoggles</span>
             </div>
-            <div className="text-xs sm:text-sm text-gray-600 text-center sm:text-left">
+            <div className="text-xs sm:text-sm text-gray-600 text-center sm:text-left px-2">
               Free social listening analysis tool for communication professionals
             </div>
           </div>
