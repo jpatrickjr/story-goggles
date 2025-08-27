@@ -7,6 +7,14 @@ import { emailService } from "./services/email-service";
 import { storage } from "./storage";
 
 export async function registerRoutes(app: Express): Promise<Server> {
+  // Redirect www subdomain to apex domain
+  app.use((req, res, next) => {
+    if (req.hostname === "www.storygoggles.com") {
+      return res.redirect(301, "https://storygoggles.com" + req.originalUrl);
+    }
+    next();
+  });
+
   // Get usage counters
   app.get("/api/counters", async (req, res) => {
     try {
