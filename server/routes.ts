@@ -1,6 +1,7 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { z } from "zod";
+import path from "path";
 import { analyzeArticleSchema, analyzeSocialSchema, suggestionSchema } from "@shared/schema";
 import { analysisService } from "./services/analysis-service";
 import { emailService } from "./services/email-service";
@@ -22,6 +23,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
       return res.redirect(301, redirectUrl);
     }
     next();
+  });
+
+  // Serve social preview image
+  app.get("/social-preview.png", (req, res) => {
+    res.sendFile(path.join(__dirname, "../client/public/social-preview.png"));
   });
 
   // Get usage counters
