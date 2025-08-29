@@ -7,10 +7,19 @@ import { emailService } from "./services/email-service";
 import { storage } from "./storage";
 
 export async function registerRoutes(app: Express): Promise<Server> {
-  // Redirect www subdomain to apex domain
+  // Redirect apex domain to www subdomain
   app.use((req, res, next) => {
-    if (req.hostname === "www.storygoggles.com") {
-      return res.redirect(301, "https://storygoggles.com" + req.originalUrl);
+    // Respect proxy headers from Replit
+    const host = req.get('X-Forwarded-Host') || req.hostname;
+    const proto = req.get('X-Forwarded-Proto') || 'https';
+    
+    // Redirect root domain to www (but leave other hosts alone, e.g., localhost)
+    if (host === "storygoggles.com") {
+      const canonicalHost = "www.storygoggles.com";
+      const path = req.path || "/";
+      const queryString = req.url.includes('?') ? req.url.substring(req.url.indexOf('?')) : '';
+      const redirectUrl = `${proto}://${canonicalHost}${path}${queryString}`;
+      return res.redirect(301, redirectUrl);
     }
     next();
   });
