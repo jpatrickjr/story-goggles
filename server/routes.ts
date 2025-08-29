@@ -1,7 +1,12 @@
 import type { Express } from "express";
+import express from "express";
 import { createServer, type Server } from "http";
 import { z } from "zod";
 import path from "path";
+import { fileURLToPath } from "url";
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
 import { analyzeArticleSchema, analyzeSocialSchema, suggestionSchema } from "@shared/schema";
 import { analysisService } from "./services/analysis-service";
 import { emailService } from "./services/email-service";
@@ -25,10 +30,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
     next();
   });
 
-  // Serve social preview image
-  app.get("/social-preview.png", (req, res) => {
-    res.sendFile(path.join(__dirname, "../client/public/social-preview.png"));
-  });
+  // Serve static files from public directory
+  app.use(express.static(path.resolve(__dirname, "../client/public")));
 
   // Get usage counters
   app.get("/api/counters", async (req, res) => {
