@@ -1,0 +1,192 @@
+Replit-Ready Build Prompt (copy/paste)
+
+Title: Document-Based Trending Analyzer (StoryGoggles)
+
+Goal: Build a small web app that lets a user paste text or upload a file (.txt, .docx, .pdf) containing article lists (headlines, snippets, or URLs). The app parses, dedupes, and ranks items to output the Top Trending Articles with a Heat Score, frequency, recency, sentiment, and explain-why notes. Provide CSV export and copy to clipboard.
+
+Stack
+
+Backend: Python, FastAPI, Uvicorn
+
+Parsing: python-docx for .docx, pdfminer.six for .pdf, standard open() for .txt
+
+NLP: regex + lightweight cleaning; optional nltk VADER for sentiment (nltk, vader_lexicon download on startup)
+
+Front-end: Minimal HTML/CSS + HTMX/Alpine (or plain JS) for a single-page form/results
+
+Build: Single repo, requirements.txt, main.py, templates/, static/
+
+Core Features
+
+Inputs
+
+Textarea for Paste List (headlines, snippets, or URLs).
+
+File Upload for .txt, .docx, .pdf.
+
+Toggle: “Treat lines as Headlines | URLs | Mixed”.
+
+Optional date hint (YYYY-MM or from text) to help recency scoring.
+
+Processing Pipeline
+
+Extract raw lines from paste/file.
+
+Normalize each item:
+
+Trim, lowercase for keys, preserve original case for display.
+
+Remove tracking params from URLs; if a line looks like a URL, capture domain (host) as source.
+
+Title candidates: if line contains “ – ” or “ | ” split and keep leftmost as headline; otherwise keep whole line as headline.
+
+Deduplicate by a normalized title key:
+
+Key = slugify(title_without_punctuation_whitespace)
+
+Track all occurrences (for frequency, sources).
+
+Recency:
+
+If any date patterns found in text (YYYY-MM-DD, “Aug 29, 2025”, etc.), keep newest per title; else default to “unknown”.
+
+Sentiment (optional):
+
+Use VADER to score compound in [-1,1].
+
+Heat Score (0–100):
+
+heat = 60*(frequency/max_frequency) + 25*recency_weight + 15*sentiment_weight
+
+recency_weight = 1.0 if within last 14 days, 0.7 if 15–30 days, 0.4 if >30 days, 0.5 if unknown
+
+sentiment_weight = (compound+1)/2 (map -1..1 to 0..1)
+
+Explain-Why string:
+
+e.g., “Mentioned 7× across your list; newest date: 2025-08-28; avg sentiment: +0.21.”
+
+Output
+
+Sorted table by Heat Score DESC, then frequency DESC.
+
+Columns: Rank, Title, Mentions, Latest Date, Avg Sentiment, Heat Score, Top Sources (domains), Explain-Why.
+
+Copy top 5/10 to clipboard (formatted), and Export CSV.
+
+Show a topic tag cloud (naive: top unigrams/bigrams excluding stopwords).
+
+API Endpoints
+
+POST /analyze (multipart):
+
+form fields: mode (paste|upload), text (optional), file (optional), line_type (headline|url|mixed)
+
+returns JSON {"items":[{...}], "summary": {...}}
+
+GET /export.csv?session_id=... for last results
+
+GET / simple form UI
+
+Data Models (Pydantic)
+
+class TrendingItem(BaseModel):
+    title: str
+    key: str
+    mentions: int
+    latest_date: Optional[date]
+    avg_sentiment: Optional[float]
+    heat_score: float
+    sources: List[str]  # domain list if URLs were present
+    explain_why: str
+
+class AnalyzeResponse(BaseModel):
+    items: List[TrendingItem]
+    summary: dict  # e.g., {"total_inputs": 123, "unique_titles": 58, "time_window": "2025-08-01..2025-08-29"}
+
+
+Acceptance Criteria
+
+Paste 10–1000 lines and/or upload .txt/.docx/.pdf → returns results <2s for 1–2k lines (no external calls).
+
+Dedupe works (two similar lines for same headline collapse into one with mentions=2).
+
+CSV export includes all columns; copy-to-clipboard provides a clean top-10 summary.
+
+Works even when no dates are found (uses neutral recency weight).
+
+Works when all lines are URLs (extracts domains and uses URL path as title fallback).
+
+Packages (requirements.txt)
+
+fastapi==0.111.0
+uvicorn==0.30.0
+jinja2==3.1.4
+python-docx==1.1.2
+pdfminer.six==20231228
+nltk==3.9.1
+regex==2024.7.24
+python-slugify==8.0.4
+
+
+Implementation Notes
+
+On startup, download VADER once:
+
+import nltk
+try:
+    nltk.data.find('sentiment/vader_lexicon')
+except LookupError:
+    nltk.download('vader_lexicon')
+
+
+Simple date extraction via regex for common formats; parse with dateutil.parser if you’d like (python-dateutil).
+
+Keep it offline (no external trend APIs) for MVP determinism. You can add cross-checks (Google News/Twitter) later as an optional enrichment layer.
+
+Include a tiny tag cloud by counting cleaned tokens (skip stopwords, numbers, 1-char tokens).
+
+UI Copy (ready)
+
+Header: “Document-Based Trending Analyzer”
+
+Sub: “Paste a list or upload a doc. We’ll rank the top trending articles with explain-why notes.”
+
+Buttons: Analyze, Copy Top 10, Export CSV
+
+Empty state helper: “Tip: each line can be a headline, snippet, or URL.”
+
+Test Fixtures
+
+sample_headlines.txt with duplicates + dates.
+
+sample_urls.txt with the same story across multiple outlets (to test dedupe).
+
+sample.docx and sample.pdf repeating a few items.
+
+Backlog Card (PRD-style)
+
+Feature: Document-Based Trending Analyzer
+Why: Analysts often receive messy vendor lists or internal roundups. They want a fast way to surface what’s hot inside their own lists without building a full pipeline.
+User Story: “As an analyst, I want to paste/upload a document of articles so I can instantly see which stories are trending most and copy the ranked list into my report.”
+Success Metrics:
+
+Time-to-insight < 2 minutes from paste to export
+
+≥80% of users use Copy Top 10 or Export CSV in first session
+
+≥50% reduction in manual deduping time (self-reported)
+
+Scope (MVP):
+
+Paste & file upload (.txt/.docx/.pdf)
+
+Dedupe + frequency counting
+
+Lightweight date detection & recency weighting
+
+Optional sentiment (VADER)
+
+Heat Score 0–100 + Explain-Why
+
+CSV export + Copy Top 10

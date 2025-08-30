@@ -4,13 +4,14 @@ import { Link } from "wouter";
 import logoUrl from '../assets/logo.png';
 import ArticleAnalyzer from "@/components/article-analyzer";
 import SocialAnalyzer from "@/components/social-analyzer";
+import { TrendingAnalyzer } from "@/components/trending-analyzer";
 import { Button } from "@/components/ui/button";
 
 export default function Home() {
-  const [activeTab, setActiveTab] = useState<'article' | 'social'>('article');
+  const [activeTab, setActiveTab] = useState<'article' | 'social' | 'trending'>('article');
 
   // Fetch usage counters
-  const { data: counters } = useQuery<{ article: number; social: number }>({
+  const { data: counters } = useQuery<{ article: number; social: number; trending: number }>({
     queryKey: ['/api/counters'],
   });
 
@@ -81,6 +82,19 @@ export default function Home() {
                 <span className="hidden sm:inline">📸 Social Post Snapshot</span>
                 <span className="sm:hidden">📸 Social</span>
               </Button>
+              <Button
+                variant="ghost"
+                className={`flex-1 sm:flex-none py-3 sm:py-4 px-2 sm:px-4 border-b-2 font-medium text-xs sm:text-sm ml-4 sm:ml-8 ${
+                  activeTab === 'trending'
+                    ? 'border-purple-primary text-purple-primary'
+                    : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
+                }`}
+                onClick={() => setActiveTab('trending')}
+                data-testid="tab-trending"
+              >
+                <span className="hidden sm:inline">📊 Trending Analyzer</span>
+                <span className="sm:hidden">📊 Trending</span>
+              </Button>
             </nav>
           </div>
         </div>
@@ -89,14 +103,22 @@ export default function Home() {
         <div className="mb-4 sm:mb-6 text-center" data-testid="usage-stats">
           <p className="text-xs sm:text-sm text-gray-600 px-2">
             <span className="font-semibold text-purple-primary" data-testid="counter-display">
-              {activeTab === 'article' ? (counters?.article || 0) : (counters?.social || 0)}
+              {activeTab === 'article' ? (counters?.article || 0) : 
+               activeTab === 'social' ? (counters?.social || 0) : 
+               (counters?.trending || 0)}
             </span>
-            {' '}professionals used this {activeTab === 'article' ? 'Article Analyzer' : 'Social Post Snapshot'}
+            {' '}professionals used this {
+              activeTab === 'article' ? 'Article Analyzer' : 
+              activeTab === 'social' ? 'Social Post Snapshot' : 
+              'Trending Article Analyzer'
+            }
           </p>
         </div>
 
         {/* Tool Content */}
-        {activeTab === 'article' ? <ArticleAnalyzer /> : <SocialAnalyzer />}
+        {activeTab === 'article' ? <ArticleAnalyzer /> : 
+         activeTab === 'social' ? <SocialAnalyzer /> : 
+         <TrendingAnalyzer />}
       </main>
 
       {/* Footer */}

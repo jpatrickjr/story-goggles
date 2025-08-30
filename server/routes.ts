@@ -10,9 +10,28 @@ const __dirname = path.dirname(__filename);
 import { analyzeArticleSchema, analyzeSocialSchema, suggestionSchema } from "@shared/schema";
 import { analysisService } from "./services/analysis-service";
 import { emailService } from "./services/email-service";
+import { trendingService } from "./services/trending-service";
 import { storage } from "./storage";
+import multer from 'multer';
 
 export async function registerRoutes(app: Express): Promise<Server> {
+  // Configure multer for file uploads
+  const upload = multer({
+    storage: multer.memoryStorage(),
+    limits: {
+      fileSize: 10 * 1024 * 1024, // 10MB limit
+    },
+    fileFilter: (req, file, cb) => {
+      const allowedTypes = ['.txt', '.docx', '.pdf'];
+      const ext = path.extname(file.originalname).toLowerCase();
+      if (allowedTypes.includes(ext)) {
+        cb(null, true);
+      } else {
+        cb(new Error('Invalid file type. Only .txt, .docx, and .pdf files are allowed.'));
+      }
+    }
+  });
+
   // Redirect apex domain to www subdomain
   app.use((req, res, next) => {
     // Respect proxy headers from Replit
@@ -41,6 +60,72 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Error fetching counters:", error);
       res.status(500).json({ error: "Failed to fetch usage counters" });
+    }
+  });
+
+  // Trending Analysis endpoints
+  
+  // Analyze trending articles from text
+  app.post("/api/trending/analyze-text", async (req, res) => {
+    try {
+      const { text, lineType = 'mixed' } = req.body;
+      
+      if (!text) {
+        return res.status(400).json({ error: "Text content is required" });
+      }
+      
+      const result = await trendingService.analyzeText(text, lineType);
+      
+      // Increment trending counter
+      await analysisService.incrementTrendingCounter();
+      
+      res.json(result);
+    } catch (error) {
+      console.error("Trending text analysis error:", error);
+      res.status(500).json({ 
+        error: error instanceof Error ? error.message : "Analysis failed"
+      });
+    }
+  });
+  
+  // Analyze trending articles from file upload
+  app.post("/api/trending/analyze-file", upload.single('file'), async (req, res) => {
+    try {
+      const file = req.file;
+      const { lineType = 'mixed' } = req.body;
+      
+      if (!file) {
+        return res.status(400).json({ error: "File is required" });
+      }
+      
+      const result = await trendingService.analyzeFile(file.buffer, file.originalname, lineType);
+      
+      // Increment trending counter
+      await analysisService.incrementTrendingCounter();
+      
+      res.json(result);
+    } catch (error) {
+      console.error("Trending file analysis error:", error);
+      res.status(500).json({ 
+        error: error instanceof Error ? error.message : "File analysis failed"
+      });
+    }
+  });
+  
+  // Export trending results as CSV
+  app.get("/api/trending/export-csv/:sessionId", async (req, res) => {
+    try {
+      const { sessionId } = req.params;
+      const csvContent = await trendingService.exportCSV(sessionId);
+      
+      res.setHeader('Content-Type', 'text/csv');
+      res.setHeader('Content-Disposition', 'attachment; filename=trending_articles.csv');
+      res.send(csvContent);
+    } catch (error) {
+      console.error("CSV export error:", error);
+      res.status(500).json({ 
+        error: error instanceof Error ? error.message : "Export failed"
+      });
     }
   });
 

@@ -217,14 +217,20 @@ export class AnalysisService {
     return await storage.saveAnalysisResult(result);
   }
 
-  async getUsageCounters(): Promise<{ article: number; social: number }> {
+  async getUsageCounters(): Promise<{ article: number; social: number; trending: number }> {
     const articleCount = await storage.getCounter('article');
     const socialCount = await storage.getCounter('social');
+    const trendingCount = await storage.getCounter('trending');
     
     return {
       article: articleCount,
-      social: socialCount
+      social: socialCount,
+      trending: trendingCount
     };
+  }
+
+  async incrementTrendingCounter() {
+    await storage.incrementCounter('trending');
   }
 }
 

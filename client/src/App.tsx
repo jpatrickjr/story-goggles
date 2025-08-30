@@ -6,6 +6,7 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import Home from "@/pages/home";
 import About from "@/pages/about";
 import Suggestions from "@/pages/suggestions";
+import Trending from "@/pages/trending";
 import NotFound from "@/pages/not-found";
 
 function Router() {
@@ -14,6 +15,7 @@ function Router() {
       <Route path="/" component={Home} />
       <Route path="/about" component={About} />
       <Route path="/suggestions" component={Suggestions} />
+      <Route path="/trending" component={Trending} />
       <Route component={NotFound} />
     </Switch>
   );
