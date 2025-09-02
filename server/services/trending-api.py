@@ -62,7 +62,8 @@ async def analyze_trending(
                 raise HTTPException(status_code=400, detail="Uploaded file is empty")
             
             # Save to temporary file and parse
-            temp_path, file_extension = document_parser.save_temp_file(file_content, file.filename)
+            filename = file.filename or "uploaded_file"
+            temp_path, file_extension = document_parser.save_temp_file(file_content, filename)
             
             try:
                 lines = document_parser.parse_file(temp_path, file_extension)
