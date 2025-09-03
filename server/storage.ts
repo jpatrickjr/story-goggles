@@ -7,8 +7,8 @@ import { eq } from "drizzle-orm";
 
 export interface IStorage {
   // Usage counters
-  getCounter(toolType: 'article' | 'social'): Promise<number>;
-  incrementCounter(toolType: 'article' | 'social'): Promise<number>;
+  getCounter(toolType: 'article' | 'social' | 'trending'): Promise<number>;
+  incrementCounter(toolType: 'article' | 'social' | 'trending'): Promise<number>;
   
   // Analysis results
   saveAnalysisResult(result: Omit<AnalysisResult, 'id'>): Promise<AnalysisResult>;
@@ -37,6 +37,7 @@ export class MemStorage implements IStorage {
       
       const articleExists = existingCounters.find(c => c.toolType === 'article');
       const socialExists = existingCounters.find(c => c.toolType === 'social');
+      const trendingExists = existingCounters.find(c => c.toolType === 'trending');
       
       if (!articleExists) {
         await db.insert(usageCounters).values({ toolType: 'article', count: 0 });
@@ -44,12 +45,15 @@ export class MemStorage implements IStorage {
       if (!socialExists) {
         await db.insert(usageCounters).values({ toolType: 'social', count: 0 });
       }
+      if (!trendingExists) {
+        await db.insert(usageCounters).values({ toolType: 'trending', count: 0 });
+      }
     } catch (error) {
       console.log('Database not available, using in-memory storage');
     }
   }
 
-  async getCounter(toolType: 'article' | 'social'): Promise<number> {
+  async getCounter(toolType: 'article' | 'social' | 'trending'): Promise<number> {
     try {
       const result = await db.select().from(usageCounters).where(eq(usageCounters.toolType, toolType));
       return result[0]?.count || 0;
@@ -59,7 +63,7 @@ export class MemStorage implements IStorage {
     }
   }
 
-  async incrementCounter(toolType: 'article' | 'social'): Promise<number> {
+  async incrementCounter(toolType: 'article' | 'social' | 'trending'): Promise<number> {
     try {
       // Get current count from database
       const current = await this.getCounter(toolType);
