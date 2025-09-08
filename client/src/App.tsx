@@ -10,6 +10,9 @@ import Trending from "@/pages/trending";
 import HelpCenter from "@/pages/HelpCenter";
 import FrameworkLibrary from "@/pages/FrameworkLibrary";
 import FrameworkDetail from "@/pages/FrameworkDetail";
+import Glossary from "@/pages/Glossary";
+import Playbooks from "@/pages/Playbooks";
+import Quizzes from "@/pages/Quizzes";
 import NotFound from "@/pages/not-found";
 
 function Router() {
@@ -22,6 +25,9 @@ function Router() {
       <Route path="/help" component={HelpCenter} />
       <Route path="/help/frameworks" component={FrameworkLibrary} />
       <Route path="/help/frameworks/:slug" component={FrameworkDetail} />
+      <Route path="/help/glossary" component={Glossary} />
+      <Route path="/help/playbooks" component={Playbooks} />
+      <Route path="/help/quizzes" component={Quizzes} />
       <Route component={NotFound} />
     </Switch>
   );
