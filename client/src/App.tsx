@@ -7,6 +7,9 @@ import Home from "@/pages/home";
 import About from "@/pages/about";
 import Suggestions from "@/pages/suggestions";
 import Trending from "@/pages/trending";
+import HelpCenter from "@/pages/HelpCenter";
+import FrameworkLibrary from "@/pages/FrameworkLibrary";
+import FrameworkDetail from "@/pages/FrameworkDetail";
 import NotFound from "@/pages/not-found";
 
 function Router() {
@@ -16,6 +19,9 @@ function Router() {
       <Route path="/about" component={About} />
       <Route path="/suggestions" component={Suggestions} />
       <Route path="/trending" component={Trending} />
+      <Route path="/help" component={HelpCenter} />
+      <Route path="/help/frameworks" component={FrameworkLibrary} />
+      <Route path="/help/frameworks/:slug" component={FrameworkDetail} />
       <Route component={NotFound} />
     </Switch>
   );

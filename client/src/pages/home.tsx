@@ -32,6 +32,13 @@ export default function Home() {
             </div>
             <nav className="flex space-x-3 sm:space-x-8">
               <Link 
+                href="/help" 
+                className="text-xs sm:text-base text-gray-600 hover:text-purple-primary transition-colors px-1 py-1" 
+                data-testid="link-help-center"
+              >
+                Help Center
+              </Link>
+              <Link 
                 href="/suggestions" 
                 className="text-xs sm:text-base text-gray-600 hover:text-purple-primary transition-colors px-1 py-1" 
                 data-testid="link-suggestions"
