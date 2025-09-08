@@ -1,9 +1,9 @@
-import type { AnalysisResult } from "@shared/schema";
+import type { AnalysisResult, Framework, GlossaryTerm, Playbook, Quiz, Progress, SearchFrameworksRequest, SearchGlossaryRequest, SubmitQuizRequest } from "@shared/schema";
 import { randomUUID } from "crypto";
 import { drizzle } from "drizzle-orm/neon-http";
 import { neon } from "@neondatabase/serverless";
-import { usageCounters, suggestions } from "@shared/schema";
-import { eq } from "drizzle-orm";
+import { usageCounters, suggestions, frameworks, glossaryTerms, playbooks, quizzes, progress } from "@shared/schema";
+import { eq, like, ilike, sql as sqlOp, and, or } from "drizzle-orm";
 
 export interface IStorage {
   // Usage counters
@@ -17,6 +17,24 @@ export interface IStorage {
   // Suggestions
   saveSuggestion(suggestion: { name?: string; email: string; idea: string }): Promise<{ id: string; submittedAt: Date }>;
   getAllSuggestions(): Promise<Array<{ id: string; name?: string; email: string; idea: string; submittedAt: Date }>>;
+
+  // Help Center - Frameworks
+  getFrameworks(params?: SearchFrameworksRequest): Promise<Framework[]>;
+  getFramework(slug: string): Promise<Framework | undefined>;
+  
+  // Help Center - Glossary
+  getGlossaryTerms(params?: SearchGlossaryRequest): Promise<GlossaryTerm[]>;
+  getGlossaryTerm(term: string): Promise<GlossaryTerm | undefined>;
+  
+  // Help Center - Playbooks
+  getPlaybooks(): Promise<Playbook[]>;
+  getPlaybook(slug: string): Promise<Playbook | undefined>;
+  
+  // Help Center - Quizzes
+  getQuizzes(): Promise<Quiz[]>;
+  getQuiz(slug: string): Promise<Quiz | undefined>;
+  submitQuiz(userId: string, quizId: string, submission: SubmitQuizRequest): Promise<Progress>;
+  getUserProgress(userId: string): Promise<Progress[]>;
 }
 
 const sql = neon(process.env.DATABASE_URL!);
@@ -123,6 +141,184 @@ export class MemStorage implements IStorage {
       })).reverse(); // Most recent first
     } catch (error) {
       console.log('Database not available for suggestions lookup');
+      return [];
+    }
+  }
+
+  // Help Center - Frameworks
+  async getFrameworks(params?: SearchFrameworksRequest): Promise<Framework[]> {
+    try {
+      let query = db.select().from(frameworks);
+      
+      if (params?.search || params?.category || params?.tag) {
+        const conditions = [];
+        
+        if (params.search) {
+          conditions.push(
+            or(
+              ilike(frameworks.name, `%${params.search}%`),
+              ilike(frameworks.whenToUse, `%${params.search}%`),
+              ilike(frameworks.structure, `%${params.search}%`)
+            )
+          );
+        }
+        
+        if (params.category) {
+          conditions.push(eq(frameworks.category, params.category));
+        }
+        
+        if (params.tag) {
+          conditions.push(sqlOp`${frameworks.tags} @> ${JSON.stringify([params.tag])}`);
+        }
+        
+        if (conditions.length > 0) {
+          query = query.where(and(...conditions));
+        }
+      }
+      
+      return await query.orderBy(frameworks.name);
+    } catch (error) {
+      console.log('Database not available for frameworks lookup');
+      return [];
+    }
+  }
+
+  async getFramework(slug: string): Promise<Framework | undefined> {
+    try {
+      const result = await db.select().from(frameworks).where(eq(frameworks.slug, slug));
+      return result[0] || undefined;
+    } catch (error) {
+      console.log('Database not available for framework lookup');
+      return undefined;
+    }
+  }
+
+  // Help Center - Glossary
+  async getGlossaryTerms(params?: SearchGlossaryRequest): Promise<GlossaryTerm[]> {
+    try {
+      let query = db.select().from(glossaryTerms);
+      
+      if (params?.search || params?.category) {
+        const conditions = [];
+        
+        if (params.search) {
+          conditions.push(
+            or(
+              ilike(glossaryTerms.term, `%${params.search}%`),
+              ilike(glossaryTerms.definition, `%${params.search}%`),
+              ilike(glossaryTerms.example, `%${params.search}%`)
+            )
+          );
+        }
+        
+        if (params.category) {
+          conditions.push(eq(glossaryTerms.category, params.category));
+        }
+        
+        if (conditions.length > 0) {
+          query = query.where(and(...conditions));
+        }
+      }
+      
+      return await query.orderBy(glossaryTerms.term);
+    } catch (error) {
+      console.log('Database not available for glossary lookup');
+      return [];
+    }
+  }
+
+  async getGlossaryTerm(term: string): Promise<GlossaryTerm | undefined> {
+    try {
+      const result = await db.select().from(glossaryTerms).where(eq(glossaryTerms.term, term));
+      return result[0] || undefined;
+    } catch (error) {
+      console.log('Database not available for glossary term lookup');
+      return undefined;
+    }
+  }
+
+  // Help Center - Playbooks
+  async getPlaybooks(): Promise<Playbook[]> {
+    try {
+      return await db.select().from(playbooks).orderBy(playbooks.title);
+    } catch (error) {
+      console.log('Database not available for playbooks lookup');
+      return [];
+    }
+  }
+
+  async getPlaybook(slug: string): Promise<Playbook | undefined> {
+    try {
+      const result = await db.select().from(playbooks).where(eq(playbooks.slug, slug));
+      return result[0] || undefined;
+    } catch (error) {
+      console.log('Database not available for playbook lookup');
+      return undefined;
+    }
+  }
+
+  // Help Center - Quizzes
+  async getQuizzes(): Promise<Quiz[]> {
+    try {
+      return await db.select().from(quizzes).orderBy(quizzes.title);
+    } catch (error) {
+      console.log('Database not available for quizzes lookup');
+      return [];
+    }
+  }
+
+  async getQuiz(slug: string): Promise<Quiz | undefined> {
+    try {
+      const result = await db.select().from(quizzes).where(eq(quizzes.slug, slug));
+      return result[0] || undefined;
+    } catch (error) {
+      console.log('Database not available for quiz lookup');
+      return undefined;
+    }
+  }
+
+  async submitQuiz(userId: string, quizId: string, submission: SubmitQuizRequest): Promise<Progress> {
+    try {
+      const quiz = await this.getQuiz(quizId);
+      if (!quiz) {
+        throw new Error('Quiz not found');
+      }
+
+      // Calculate score
+      let correctAnswers = 0;
+      submission.answers.forEach((answer, index) => {
+        if (quiz.questions[index] && quiz.questions[index].answerIndex === answer) {
+          correctAnswers++;
+        }
+      });
+
+      const score = correctAnswers;
+      const totalQuestions = quiz.questions.length;
+      const completed = true;
+
+      const result = await db.insert(progress).values({
+        userId,
+        quizId: quiz.id,
+        score,
+        totalQuestions,
+        completed,
+        timeSpentMinutes: submission.timeSpentMinutes || null
+      }).returning();
+
+      return result[0];
+    } catch (error) {
+      console.log('Database not available for quiz submission');
+      throw error;
+    }
+  }
+
+  async getUserProgress(userId: string): Promise<Progress[]> {
+    try {
+      return await db.select().from(progress)
+        .where(eq(progress.userId, userId))
+        .orderBy(progress.completedAt);
+    } catch (error) {
+      console.log('Database not available for progress lookup');
       return [];
     }
   }
