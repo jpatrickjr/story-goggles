@@ -12,16 +12,16 @@ import type { Framework } from "@shared/schema";
 
 export default function FrameworkLibrary() {
   const [searchQuery, setSearchQuery] = useState("");
-  const [selectedCategory, setSelectedCategory] = useState<string>("");
-  const [selectedTag, setSelectedTag] = useState<string>("");
+  const [selectedCategory, setSelectedCategory] = useState<string>("all");
+  const [selectedTag, setSelectedTag] = useState<string>("all");
 
   const { data: frameworks, isLoading, error } = useQuery<Framework[]>({
     queryKey: ['/api/help/frameworks', { search: searchQuery, category: selectedCategory, tag: selectedTag }],
     queryFn: async () => {
       const params = new URLSearchParams();
       if (searchQuery) params.append('search', searchQuery);
-      if (selectedCategory) params.append('category', selectedCategory);
-      if (selectedTag) params.append('tag', selectedTag);
+      if (selectedCategory && selectedCategory !== 'all') params.append('category', selectedCategory);
+      if (selectedTag && selectedTag !== 'all') params.append('tag', selectedTag);
       
       const response = await fetch(`/api/help/frameworks?${params}`);
       if (!response.ok) throw new Error('Failed to fetch frameworks');
@@ -35,8 +35,8 @@ export default function FrameworkLibrary() {
 
   const clearFilters = () => {
     setSearchQuery("");
-    setSelectedCategory("");
-    setSelectedTag("");
+    setSelectedCategory("all");
+    setSelectedTag("all");
   };
 
   if (error) {
@@ -102,7 +102,7 @@ export default function FrameworkLibrary() {
                 <SelectValue placeholder="All Categories" />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="">All Categories</SelectItem>
+                <SelectItem value="all">All Categories</SelectItem>
                 {categories.map(category => (
                   <SelectItem key={category} value={category}>{category}</SelectItem>
                 ))}
@@ -114,7 +114,7 @@ export default function FrameworkLibrary() {
                 <SelectValue placeholder="All Tags" />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="">All Tags</SelectItem>
+                <SelectItem value="all">All Tags</SelectItem>
                 {allTags.map(tag => (
                   <SelectItem key={tag} value={tag}>{tag}</SelectItem>
                 ))}
@@ -122,7 +122,7 @@ export default function FrameworkLibrary() {
             </Select>
           </div>
 
-          {(searchQuery || selectedCategory || selectedTag) && (
+          {(searchQuery || (selectedCategory !== 'all') || (selectedTag !== 'all')) && (
             <div className="flex items-center justify-between mt-4 pt-4 border-t">
               <div className="flex items-center space-x-2">
                 <Filter className="w-4 h-4 text-gray-500" />
