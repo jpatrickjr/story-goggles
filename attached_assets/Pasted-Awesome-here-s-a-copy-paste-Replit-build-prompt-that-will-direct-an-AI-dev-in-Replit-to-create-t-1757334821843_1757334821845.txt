@@ -1,0 +1,286 @@
+Awesome—here’s a **copy-paste Replit build prompt** that will direct an AI/dev in Replit to create the “Social Listening Pro Help Center” experience (frameworks + glossaries + playbooks + quizzes) as a mini app you can embed into StoryGoggles later.
+
+---
+
+# Build Prompt: “Social Listening Pro Help Center” (StoryGoggles)
+
+## 0) Goal
+
+Build a lightweight full-stack web app that **teaches, guides, and equips** social listening professionals with:
+
+1. **Frameworks Library** (SWOT, PESO, AIDA, 5W, Minto, Crisis/Event, Exec KPI, Narrative Arc)
+2. **Glossary** (industry terms with examples + mini-tooltips)
+3. **Playbooks & Templates** (report outlines, checklists, exportable markdown/PDF)
+4. **Quizzes & Scenarios** (gamified learning with progress/badges)
+5. **Inline Coach** (contextual explanations for any metric or term)
+
+Deliver modern UI, searchable content, API endpoints, seed data, and simple exports. Should run locally in Replit with one click.
+
+## 1) Tech Stack
+
+* **Frontend:** React + Vite, TypeScript, TailwindCSS, shadcn/ui, React Router
+* **Backend:** Node.js + Express
+* **DB:** SQLite via Prisma ORM (file-based, easy on Replit)
+* **Auth (phase 2):** Anonymous sessions (localStorage) + simple JWT stub (no OAuth now)
+* **Docs/Export:** Markdown → PDF (use `markdown-it` + `puppeteer` or `html-pdf`)
+* **AI Stub:** Add a server route that calls a `mockExplain()` function; wire later to OpenAI
+
+## 2) App Structure (files)
+
+```
+/app
+  /client
+    /src
+      /components
+      /pages
+        Home.tsx
+        Library.tsx           // Frameworks
+        Glossary.tsx
+        Playbooks.tsx
+        Quizzes.tsx
+        Coach.tsx
+        Admin.tsx
+      /lib/api.ts
+      main.tsx
+      App.tsx
+      index.css
+  /server
+    index.ts
+    /routes
+      frameworks.ts
+      glossary.ts
+      playbooks.ts
+      quizzes.ts
+      coach.ts
+    /lib
+      db.ts           // Prisma client
+      ai.ts           // mockExplain()
+  prisma/schema.prisma
+  package.json (root, run both via concurrently)
+```
+
+## 3) Data Model (Prisma)
+
+```prisma
+model Framework {
+  id          String   @id @default(cuid())
+  slug        String   @unique
+  name        String
+  category    String    // e.g., "Analytical", "Marketing", "Crisis", "Executive", "Narrative"
+  whenToUse   String
+  structure   String    // markdown outline with H2/H3 sections
+  exampleUse  String    // short case study
+  tags        String[]  @default([])
+  createdAt   DateTime  @default(now())
+}
+
+model GlossaryTerm {
+  id          String   @id @default(cuid())
+  term        String   @unique
+  definition  String
+  example     String
+  related     String[]  @default([])
+  aka         String[]  @default([])
+  createdAt   DateTime  @default(now())
+}
+
+model Playbook {
+  id          String   @id @default(cuid())
+  slug        String   @unique
+  title       String
+  objective   String
+  stepsMd     String    // checklist markdown
+  templateMd  String    // exportable report template
+  frameworkId String?
+  framework   Framework? @relation(fields: [frameworkId], references: [id])
+  createdAt   DateTime  @default(now())
+}
+
+model Quiz {
+  id          String   @id @default(cuid())
+  slug        String   @unique
+  title       String
+  questions   Json     // [{q, choices[], answerIndex, explain}]
+  badge       String?  // "Analyst", "Strategist", etc.
+  createdAt   DateTime @default(now())
+}
+
+model Progress {
+  id          String   @id @default(cuid())
+  userId      String
+  quizId      String
+  score       Int
+  completedAt DateTime @default(now())
+}
+```
+
+## 4) Seed Content (minimum)
+
+Insert on `npm run seed`:
+
+**Frameworks (name → slug):**
+
+* KPI Snapshot → `kpi-snapshot`
+* Strategy → Insights → Recommendations → `sir-exec`
+* SWOT Listening → `swot-listening`
+* 5W (Who/What/Where/When/Why) → `5w`
+* MECE Breakdown → `mece`
+* PESO Model → `peso`
+* AIDA Funnel → `aida`
+* Crisis Monitoring Timeline → `crisis-timeline`
+* Event Tracker → `event-tracker`
+* Narrative Arc → `narrative-arc`
+* Minto Pyramid → `minto`
+
+Each with:
+
+* `whenToUse` (1–3 lines)
+* `structure` (markdown outline; include H2/H3 like “## Overview”, “## Method”, “## Findings”, “## Recommendations”)
+* `exampleUse` (2–4 sentences)
+
+**Glossary terms (at least 40):** sentiment score, share of voice, reach, impressions, engagement rate, virality, entity, topic clustering, theme, boolean operator, precision/recall, recall bias, baseline, spike detection, influencer, KOL, etc. Each has 1-2 sentence definition + example sentence.
+
+**Playbooks:**
+
+* Crisis Monitoring (steps + templateMd)
+* Competitor Benchmarking
+* Campaign Wrap-Up
+* Event ROI Tracker
+* Influencer Impact
+
+**Quizzes (at least 3):**
+
+* Foundations (10 Qs)
+* Crisis Scenarios (8 Qs)
+* Funnel/AIDA (8 Qs)
+  Each question: four choices, one correct, short explanation.
+
+## 5) API Routes (Express)
+
+* `GET /api/frameworks?search=&tag=&category=` → list + search
+* `GET /api/frameworks/:slug` → detail
+* `GET /api/glossary?search=` → list + search; `GET /api/glossary/:term`
+* `GET /api/playbooks` / `GET /api/playbooks/:slug`
+* `POST /api/playbooks/:slug/export` → returns PDF buffer (from `templateMd`)
+* `GET /api/quizzes/:slug` → questions
+* `POST /api/quizzes/:slug/submit` → {score, badgeAwarded}
+* `POST /api/coach/explain` → {text} → returns `mockExplain(text)` result (stub AI)
+
+## 6) Frontend Pages (React)
+
+* **Home:** hero + “Start Learning”; quick search bar (frameworks + glossary)
+* **Library:** filters (category, tag), search, card grid; detail drawer with “Use this Template” and “Export to Markdown/PDF”
+* **Glossary:** A–Z index, search; term page has definition, example, related terms; “Copy as Tooltip” button
+* **Playbooks:** table with objective + “Open Template”; edit in a markdown editor and export
+* **Quizzes:** list of quizzes; quiz runner with progress; result screen + badge
+* **Coach:** sticky side-panel that accepts free text (“Explain share of voice vs reach”) → calls `/coach/explain`
+* **Admin (optional):** upload CSV/JSON to add terms/frameworks
+
+**Global UI touches**
+
+* Topbar search (Cmd/⌘K) for anything
+* Tooltip component that can be embedded in other apps (copy code snippet)
+* “Remix Framework” button: pick a different structure, auto-map sections client-side (simple mapping function)
+
+## 7) UX Details (what good looks like)
+
+* **Framework Detail** shows: when to use, outline preview, one-click “Start Report from this Framework”
+* **Export Modal:** pick format (Markdown, PDF); add cover info (title, author, date, logo URL)
+* **Glossary Mini-Card** offers: “Copy Definition”, “Copy Tooltip HTML”
+* **Quiz**: show rationale after each answer; save best score to localStorage and POST to `/progress` stub
+
+## 8) AI Stubs (coach)
+
+Server `mockExplain(input: string)` returns:
+
+* Plain-language definition + example + “how to use”
+* If input matches a glossary term → enrich with that definition
+* If input matches a framework → returns when to use + 3 next steps
+
+(Keep mocked and deterministic now; leave a single place to swap in OpenAI later.)
+
+## 9) Commands
+
+* `npm run dev` → concurrently run client and server
+* `npm run prisma:dev` → `prisma migrate dev && prisma db seed`
+* `npm run build` → build client + server
+* `npm run seed` → seed initial content
+
+## 10) Acceptance Criteria
+
+* Can **search** frameworks and glossary from topbar
+* Can open a framework, view outline, and **export** a report to Markdown & PDF
+* Can open a playbook, **edit** markdown, and export
+* Quizzes run end-to-end; scoring + badge display works; progress saved
+* Coach side-panel responds with helpful text to at least 5 sample prompts
+* All seed frameworks present; glossary ≥ 40 terms; 5 playbooks seeded
+
+## 11) Sample Seeds (short)
+
+**Framework `peso` structure (markdown):**
+
+```
+# PESO Report
+## Overview
+## Objectives
+## Paid Media Insights
+## Earned Media Insights
+## Shared Media Insights
+## Owned Media Insights
+## Cross-Channel Synthesis
+## Recommendations
+```
+
+**Playbook “Crisis Monitoring” stepsMd (snippet):**
+
+```
+- Establish baseline: last 30 days volume/sentiment
+- Enable spike alerts (+120% in 6h)
+- Identify top 3 narratives and lead influencers
+- Draft response matrix (do/say/avoid) per narrative
+- Monitor sentiment shift 24/48/72h post-response
+```
+
+**Glossary “Share of Voice”:**
+
+* Definition: % of total conversation your brand owns within a defined set.
+* Example: “Out of 10k mentions across the category, Brand A had 2.3k = 23% SOV.”
+* Related: Reach, Volume, Category Baseline.
+
+**Quiz question example:**
+
+```
+Q: You see a 200% spike in negative sentiment in 2 hours. First move?
+A) Post CEO apology
+B) Identify top narratives & sources (✔)
+C) Pause all ads
+D) Email all customers
+Explain: Diagnose before you prescribe—determine narratives, sources, and influencers first.
+```
+
+## 12) Styling
+
+* Clean, modern, spacious. Tailwind shades; avoid loud colors.
+* Use shadcn/ui components (Card, Tabs, Tooltip, Dialog).
+* Mobile responsive for quick reference.
+
+## 13) Future Hooks (leave TODOs)
+
+* Auth + user orgs
+* Real AI: swap `mockExplain` for OpenAI function call
+* “One-click Insert” into StoryGoggles reports via API
+* Multilingual glossary
+
+---
+
+**Deliverables:**
+
+* Running app in Replit matching the acceptance criteria
+* Seeded content for frameworks, glossary, playbooks, quizzes
+* README with setup commands and how to add new content
+
+**Brand Note:** Use the name **“StoryGoggles – Social Listening Pro Help Center”** in the header so we can embed or iframe it later.
+
+---
+
+If you want, I can also draft the **actual seed JSON** for the frameworks/playbooks so you can drop it in immediately.

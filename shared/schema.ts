@@ -1,5 +1,5 @@
 import { sql } from "drizzle-orm";
-import { pgTable, text, varchar, integer, timestamp, json } from "drizzle-orm/pg-core";
+import { pgTable, text, varchar, integer, timestamp, json, boolean } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
 
@@ -28,6 +28,71 @@ export const suggestions = pgTable("suggestions", {
   email: text("email").notNull(),
   idea: text("idea").notNull(),
   submittedAt: timestamp("submitted_at").defaultNow(),
+});
+
+// Help Center tables
+export const frameworks = pgTable("frameworks", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  slug: varchar("slug").notNull().unique(),
+  name: text("name").notNull(),
+  category: text("category").notNull(), // "Analytical", "Marketing", "Crisis", "Executive", "Narrative"
+  whenToUse: text("when_to_use").notNull(),
+  structure: text("structure").notNull(), // markdown outline with H2/H3 sections
+  exampleUse: text("example_use").notNull(), // short case study
+  tags: json("tags").$type<string[]>().default([]),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+export const glossaryTerms = pgTable("glossary_terms", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  term: varchar("term").notNull().unique(),
+  definition: text("definition").notNull(),
+  example: text("example").notNull(),
+  related: json("related").$type<string[]>().default([]),
+  aka: json("aka").$type<string[]>().default([]), // also known as
+  category: text("category"), // "Metrics", "Platforms", "Analysis", etc.
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+export const playbooks = pgTable("playbooks", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  slug: varchar("slug").notNull().unique(),
+  title: text("title").notNull(),
+  objective: text("objective").notNull(),
+  stepsMd: text("steps_md").notNull(), // checklist markdown
+  templateMd: text("template_md").notNull(), // exportable report template
+  frameworkId: varchar("framework_id"),
+  category: text("category"), // "Crisis", "Campaign", "Analysis", etc.
+  tags: json("tags").$type<string[]>().default([]),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+export const quizzes = pgTable("quizzes", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  slug: varchar("slug").notNull().unique(),
+  title: text("title").notNull(),
+  description: text("description"),
+  questions: json("questions").$type<Array<{
+    question: string;
+    choices: string[];
+    answerIndex: number;
+    explanation: string;
+  }>>().notNull(),
+  badge: text("badge"), // "Analyst", "Strategist", etc.
+  difficulty: text("difficulty").default("beginner"), // "beginner", "intermediate", "advanced"
+  estimatedMinutes: integer("estimated_minutes").default(10),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+export const progress = pgTable("progress", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: varchar("user_id").notNull(), // anonymous session ID for now
+  quizId: varchar("quiz_id").notNull(),
+  score: integer("score").notNull(),
+  totalQuestions: integer("total_questions").notNull(),
+  completed: boolean("completed").default(false),
+  timeSpentMinutes: integer("time_spent_minutes"),
+  completedAt: timestamp("completed_at").defaultNow(),
 });
 
 // Analysis request schemas
@@ -116,3 +181,54 @@ export const suggestionSchema = z.object({
 });
 
 export type SuggestionRequest = z.infer<typeof suggestionSchema>;
+
+// Help Center schemas
+export const createFrameworkSchema = createInsertSchema(frameworks).omit({ id: true, createdAt: true });
+export const createGlossaryTermSchema = createInsertSchema(glossaryTerms).omit({ id: true, createdAt: true });
+export const createPlaybookSchema = createInsertSchema(playbooks).omit({ id: true, createdAt: true });
+export const createQuizSchema = createInsertSchema(quizzes).omit({ id: true, createdAt: true });
+export const createProgressSchema = createInsertSchema(progress).omit({ id: true, completedAt: true });
+
+// Help Center response types
+export type Framework = typeof frameworks.$inferSelect;
+export type GlossaryTerm = typeof glossaryTerms.$inferSelect;
+export type Playbook = typeof playbooks.$inferSelect;
+export type Quiz = typeof quizzes.$inferSelect;
+export type Progress = typeof progress.$inferSelect;
+
+// Help Center insert types
+export type InsertFramework = z.infer<typeof createFrameworkSchema>;
+export type InsertGlossaryTerm = z.infer<typeof createGlossaryTermSchema>;
+export type InsertPlaybook = z.infer<typeof createPlaybookSchema>;
+export type InsertQuiz = z.infer<typeof createQuizSchema>;
+export type InsertProgress = z.infer<typeof createProgressSchema>;
+
+// Quiz submission schema
+export const submitQuizSchema = z.object({
+  answers: z.array(z.number()),
+  timeSpentMinutes: z.number().optional(),
+});
+
+export type SubmitQuizRequest = z.infer<typeof submitQuizSchema>;
+
+// Search schemas
+export const searchFrameworksSchema = z.object({
+  search: z.string().optional(),
+  category: z.string().optional(),
+  tag: z.string().optional(),
+});
+
+export const searchGlossarySchema = z.object({
+  search: z.string().optional(),
+  category: z.string().optional(),
+});
+
+export type SearchFrameworksRequest = z.infer<typeof searchFrameworksSchema>;
+export type SearchGlossaryRequest = z.infer<typeof searchGlossarySchema>;
+
+// Coach request schema
+export const coachExplainSchema = z.object({
+  text: z.string().min(1, "Please provide text to explain"),
+});
+
+export type CoachExplainRequest = z.infer<typeof coachExplainSchema>;
