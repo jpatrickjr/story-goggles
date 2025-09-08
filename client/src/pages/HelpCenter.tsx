@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link, useLocation } from "wouter";
-import { Book, FileText, Brain, HelpCircle, Search, Star, Trophy, Clock } from "lucide-react";
+import { Book, FileText, Brain, HelpCircle, Search, Star, Trophy, Clock, ArrowLeft, Home } from "lucide-react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -88,6 +88,25 @@ export default function HelpCenter() {
   return (
     <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 dark:from-gray-900 dark:to-gray-800">
       <div className="max-w-6xl mx-auto px-4 py-8">
+        {/* Navigation Header */}
+        <div className="flex items-center justify-between mb-8">
+          <Button
+            data-testid="button-back-to-home"
+            variant="ghost"
+            size="sm"
+            asChild
+          >
+            <Link href="/">
+              <ArrowLeft className="w-4 h-4 mr-2" />
+              Back to StoryGoggles
+            </Link>
+          </Button>
+          
+          <div className="flex items-center space-x-2 text-sm text-gray-600 dark:text-gray-300">
+            <Home className="w-4 h-4" />
+            <span>Help Center</span>
+          </div>
+        </div>
         {/* Header */}
         <div className="text-center mb-12">
           <h1 className="text-4xl font-bold text-gray-900 dark:text-white mb-4">

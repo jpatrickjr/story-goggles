@@ -60,18 +60,36 @@ export default function Glossary() {
     <div className="min-h-screen bg-gradient-to-br from-green-50 to-emerald-100 dark:from-gray-900 dark:to-gray-800">
       <div className="max-w-6xl mx-auto px-4 py-8">
         {/* Header */}
-        <div className="flex items-center space-x-4 mb-8">
-          <Button
-            data-testid="button-back-to-help"
-            variant="ghost"
-            size="sm"
-            asChild
-          >
-            <Link href="/help">
-              <ArrowLeft className="w-4 h-4 mr-2" />
-              Back to Help Center
-            </Link>
-          </Button>
+        <div className="flex items-center justify-between mb-8">
+          <div className="flex items-center space-x-4">
+            <Button
+              data-testid="button-back-to-home"
+              variant="ghost"
+              size="sm"
+              asChild
+            >
+              <Link href="/">
+                <ArrowLeft className="w-4 h-4 mr-2" />
+                Back to StoryGoggles
+              </Link>
+            </Button>
+            <span className="text-gray-300">|</span>
+            <Button
+              data-testid="button-back-to-help"
+              variant="ghost"
+              size="sm"
+              asChild
+            >
+              <Link href="/help">
+                Help Center
+              </Link>
+            </Button>
+          </div>
+          
+          <div className="flex items-center space-x-2 text-sm text-gray-600 dark:text-gray-300">
+            <Hash className="w-4 h-4" />
+            <span>Glossary</span>
+          </div>
         </div>
 
         <div className="text-center mb-12">
