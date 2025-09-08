@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { X, Plus } from "lucide-react";
+import { X, Plus, Trash2 } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -8,9 +8,10 @@ interface KeywordManagerProps {
   keywords: string[];
   onKeywordsChange: (keywords: string[]) => void;
   placeholder?: string;
+  showClearButton?: boolean;
 }
 
-export default function KeywordManager({ keywords, onKeywordsChange, placeholder = "Enter keywords (separate with commas)..." }: KeywordManagerProps) {
+export default function KeywordManager({ keywords, onKeywordsChange, placeholder = "Enter keywords (separate with commas)...", showClearButton = true }: KeywordManagerProps) {
   const [inputValue, setInputValue] = useState("");
 
   const addKeyword = () => {
@@ -31,6 +32,11 @@ export default function KeywordManager({ keywords, onKeywordsChange, placeholder
 
   const removeKeyword = (keyword: string) => {
     onKeywordsChange(keywords.filter(k => k !== keyword));
+  };
+
+  const clearAllKeywords = () => {
+    onKeywordsChange([]);
+    setInputValue("");
   };
 
   const handleKeyPress = (e: React.KeyboardEvent) => {
@@ -56,15 +62,28 @@ export default function KeywordManager({ keywords, onKeywordsChange, placeholder
             className="flex-1 px-3 sm:px-4 py-4 sm:py-3 border border-gray-200 rounded-xl focus:border-purple-focus focus:ring-0 text-gray-900 placeholder-gray-500 text-sm sm:text-base min-h-[48px]"
             data-testid="input-keyword"
           />
-          <Button
-            onClick={addKeyword}
-            disabled={!inputValue.trim()}
-            className="bg-purple-primary hover:bg-purple-600 text-white px-4 py-4 sm:py-2 w-full sm:w-auto min-h-[48px] flex items-center justify-center"
-            data-testid="button-add-keyword"
-          >
-            <Plus className="w-4 h-4 mr-2 sm:mr-0" />
-            <span className="sm:hidden">Add Keywords</span>
-          </Button>
+          <div className="flex gap-2 w-full sm:w-auto">
+            <Button
+              onClick={addKeyword}
+              disabled={!inputValue.trim()}
+              className="bg-purple-primary hover:bg-purple-600 text-white px-4 py-4 sm:py-2 flex-1 sm:flex-none min-h-[48px] flex items-center justify-center"
+              data-testid="button-add-keyword"
+            >
+              <Plus className="w-4 h-4 mr-2 sm:mr-0" />
+              <span className="sm:hidden">Add Keywords</span>
+            </Button>
+            {showClearButton && keywords.length > 0 && (
+              <Button
+                onClick={clearAllKeywords}
+                variant="outline"
+                className="border-gray-300 text-gray-600 hover:bg-gray-50 px-4 py-4 sm:py-2 min-h-[48px] flex items-center justify-center"
+                data-testid="button-clear-keywords"
+              >
+                <Trash2 className="w-4 h-4 mr-2 sm:mr-0" />
+                <span className="sm:hidden">Clear All</span>
+              </Button>
+            )}
+          </div>
         </div>
         
         <div className="flex flex-wrap gap-2" data-testid="keywords-list">

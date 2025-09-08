@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { Link2, Target, Type, AlertTriangle, HelpCircle, Zap } from "lucide-react";
+import { Link2, Target, Type, AlertTriangle, HelpCircle, Zap, X } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
@@ -236,17 +236,30 @@ export default function ArticleAnalyzer() {
                   data-testid="input-article-url"
                 />
                 {url.trim() && (
-                  <Button
-                    onClick={handleQuickAnalyze}
-                    disabled={analyzeMutation.isPending}
-                    className="bg-purple-100 hover:bg-purple-200 text-purple-700 font-medium py-2 px-4 rounded-lg transition-colors border border-purple-200"
-                    data-testid="button-quick-analyze-url"
-                  >
-                    <div className="flex items-center gap-2">
-                      <Zap className="w-4 h-4" />
-                      Quick Analyze
-                    </div>
-                  </Button>
+                  <div className="flex gap-2">
+                    <Button
+                      onClick={handleQuickAnalyze}
+                      disabled={analyzeMutation.isPending}
+                      className="bg-purple-100 hover:bg-purple-200 text-purple-700 font-medium py-2 px-4 rounded-lg transition-colors border border-purple-200"
+                      data-testid="button-quick-analyze-url"
+                    >
+                      <div className="flex items-center gap-2">
+                        <Zap className="w-4 h-4" />
+                        Quick Analyze
+                      </div>
+                    </Button>
+                    <Button
+                      onClick={() => setUrl("")}
+                      variant="outline"
+                      className="border-gray-300 text-gray-600 hover:bg-gray-50 py-2 px-4 rounded-lg transition-colors"
+                      data-testid="button-clear-url"
+                    >
+                      <div className="flex items-center gap-2">
+                        <X className="w-4 h-4" />
+                        Clear
+                      </div>
+                    </Button>
+                  </div>
                 )}
               </div>
               <p className="text-xs text-gray-500">Supports news articles from most major publications</p>
@@ -288,17 +301,30 @@ export default function ArticleAnalyzer() {
                 data-testid="textarea-manual-content"
               />
               {manualContent.headline.trim() && manualContent.source.trim() && manualContent.content.trim() && (
-                <Button
-                  onClick={handleQuickAnalyze}
-                  disabled={analyzeMutation.isPending}
-                  className="bg-purple-100 hover:bg-purple-200 text-purple-700 font-medium py-2 px-4 rounded-lg transition-colors border border-purple-200"
-                  data-testid="button-quick-analyze-manual"
-                >
-                  <div className="flex items-center gap-2">
-                    <Zap className="w-4 h-4" />
-                    Quick Analyze
-                  </div>
-                </Button>
+                <div className="flex gap-2">
+                  <Button
+                    onClick={handleQuickAnalyze}
+                    disabled={analyzeMutation.isPending}
+                    className="bg-purple-100 hover:bg-purple-200 text-purple-700 font-medium py-2 px-4 rounded-lg transition-colors border border-purple-200"
+                    data-testid="button-quick-analyze-manual"
+                  >
+                    <div className="flex items-center gap-2">
+                      <Zap className="w-4 h-4" />
+                      Quick Analyze
+                    </div>
+                  </Button>
+                  <Button
+                    onClick={() => setManualContent({ headline: "", source: "", date: "", content: "" })}
+                    variant="outline"
+                    className="border-gray-300 text-gray-600 hover:bg-gray-50 py-2 px-4 rounded-lg transition-colors"
+                    data-testid="button-clear-manual"
+                  >
+                    <div className="flex items-center gap-2">
+                      <X className="w-4 h-4" />
+                      Clear
+                    </div>
+                  </Button>
+                </div>
               )}
               <p className="text-xs text-gray-500">Perfect for articles behind paywalls or when URL scraping fails</p>
             </div>
