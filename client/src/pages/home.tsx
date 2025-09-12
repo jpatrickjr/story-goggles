@@ -5,10 +5,11 @@ import logoUrl from '../assets/logo.png';
 import ArticleAnalyzer from "@/components/article-analyzer";
 import SocialAnalyzer from "@/components/social-analyzer";
 import { TrendingAnalyzer } from "@/components/trending-analyzer";
+import URLExpander from "@/components/url-expander";
 import { Button } from "@/components/ui/button";
 
 export default function Home() {
-  const [activeTab, setActiveTab] = useState<'article' | 'social' | 'trending'>('article');
+  const [activeTab, setActiveTab] = useState<'article' | 'social' | 'trending' | 'url-expander'>('article');
 
   // Fetch usage counters
   const { data: counters } = useQuery<{ article: number; social: number; trending: number }>({
@@ -109,6 +110,19 @@ export default function Home() {
                 <span className="hidden sm:inline">📊 Trending Analyzer</span>
                 <span className="sm:hidden">📊 Trending</span>
               </Button>
+              <Button
+                variant="ghost"
+                className={`flex-1 sm:flex-none py-3 sm:py-4 px-2 sm:px-4 border-b-2 font-medium text-xs sm:text-sm ml-4 sm:ml-8 ${
+                  activeTab === 'url-expander'
+                    ? 'border-purple-primary text-purple-primary'
+                    : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
+                }`}
+                onClick={() => setActiveTab('url-expander')}
+                data-testid="tab-url-expander"
+              >
+                <span className="hidden sm:inline">🔗 URL Expander</span>
+                <span className="sm:hidden">🔗 URL</span>
+              </Button>
             </nav>
           </div>
         </div>
@@ -116,23 +130,30 @@ export default function Home() {
         {/* Usage Stats */}
         <div className="mb-4 sm:mb-6 text-center" data-testid="usage-stats">
           <p className="text-xs sm:text-sm text-gray-600 px-2">
-            <span className="font-semibold text-purple-primary" data-testid="counter-display">
-              {activeTab === 'article' ? (counters?.article || 0) : 
-               activeTab === 'social' ? (counters?.social || 0) : 
-               (counters?.trending || 0)}
-            </span>
-            {' '}professionals used this {
-              activeTab === 'article' ? 'Article Analyzer' : 
-              activeTab === 'social' ? 'Social Post Snapshot' : 
-              'Trending Article Analyzer'
-            }
+            {activeTab !== 'url-expander' ? (
+              <>
+                <span className="font-semibold text-purple-primary" data-testid="counter-display">
+                  {activeTab === 'article' ? (counters?.article || 0) : 
+                   activeTab === 'social' ? (counters?.social || 0) : 
+                   (counters?.trending || 0)}
+                </span>
+                {' '}professionals used this {
+                  activeTab === 'article' ? 'Article Analyzer' : 
+                  activeTab === 'social' ? 'Social Post Snapshot' : 
+                  'Trending Article Analyzer'
+                }
+              </>
+            ) : (
+              'Expand short links and discover original URLs with metadata for transparency and research'
+            )}
           </p>
         </div>
 
         {/* Tool Content */}
         {activeTab === 'article' ? <ArticleAnalyzer /> : 
          activeTab === 'social' ? <SocialAnalyzer /> : 
-         <TrendingAnalyzer />}
+         activeTab === 'trending' ? <TrendingAnalyzer /> :
+         <URLExpander />}
       </main>
 
       {/* Footer */}

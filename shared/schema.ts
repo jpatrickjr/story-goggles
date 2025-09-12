@@ -232,3 +232,51 @@ export const coachExplainSchema = z.object({
 });
 
 export type CoachExplainRequest = z.infer<typeof coachExplainSchema>;
+
+// URL Expansion schema with security validation
+export const expandUrlSchema = z.object({
+  url: z.string()
+    .min(1, "URL is required")
+    .max(2000, "URL is too long")
+    .refine((url) => {
+      try {
+        // Basic URL validation
+        const parsed = new URL(url.startsWith('http') ? url : `https://${url}`);
+        
+        // Only allow http/https protocols
+        if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') {
+          return false;
+        }
+        
+        // Block localhost patterns
+        const hostname = parsed.hostname.toLowerCase();
+        const localhostPatterns = [
+          'localhost',
+          '127.0.0.1',
+          '0.0.0.0',
+          '::1',
+          '0:0:0:0:0:0:0:1'
+        ];
+        
+        if (localhostPatterns.includes(hostname)) {
+          return false;
+        }
+        
+        // Block metadata services
+        if (hostname.includes('metadata') || hostname === '169.254.169.254') {
+          return false;
+        }
+        
+        // Block obviously malicious patterns
+        if (hostname.includes('..') || hostname.includes('%')) {
+          return false;
+        }
+        
+        return true;
+      } catch {
+        return false;
+      }
+    }, "Invalid URL or security validation failed")
+});
+
+export type ExpandUrlRequest = z.infer<typeof expandUrlSchema>;

@@ -7,10 +7,11 @@ import { fileURLToPath } from "url";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
-import { analyzeArticleSchema, analyzeSocialSchema, suggestionSchema, searchFrameworksSchema, searchGlossarySchema, submitQuizSchema, coachExplainSchema } from "@shared/schema";
+import { analyzeArticleSchema, analyzeSocialSchema, suggestionSchema, searchFrameworksSchema, searchGlossarySchema, submitQuizSchema, coachExplainSchema, expandUrlSchema } from "@shared/schema";
 import { analysisService } from "./services/analysis-service";
 import { emailService } from "./services/email-service";
 import { trendingService } from "./services/trending-service";
+import { urlExpansionService } from "./services/url-expansion-service";
 import { storage } from "./storage";
 import multer from 'multer';
 
@@ -176,6 +177,27 @@ export async function registerRoutes(app: Express): Promise<Server> {
       } else {
         res.status(500).json({ 
           error: error instanceof Error ? error.message : "Failed to analyze social post"
+        });
+      }
+    }
+  });
+
+  // Expand URL
+  app.post("/api/expand-url", async (req, res) => {
+    try {
+      const validatedData = expandUrlSchema.parse(req.body);
+      const result = await urlExpansionService.expandUrl(validatedData.url);
+      res.json(result);
+    } catch (error) {
+      console.error("URL expansion error:", error);
+      if (error instanceof z.ZodError) {
+        res.status(400).json({ 
+          error: "Invalid request data",
+          details: error.errors 
+        });
+      } else {
+        res.status(500).json({ 
+          error: error instanceof Error ? error.message : "Failed to expand URL"
         });
       }
     }
