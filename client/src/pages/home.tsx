@@ -30,7 +30,14 @@ export default function Home() {
               />
               <h1 className="text-base sm:text-2xl font-bold text-purple-primary" data-testid="app-title">StoryGoggles</h1>
             </div>
-            <nav className="flex space-x-3 sm:space-x-8">
+            <nav className="flex space-x-2 sm:space-x-6">
+              <Link 
+                href="/analytics" 
+                className="text-xs sm:text-base text-gray-600 hover:text-purple-primary transition-colors px-1 py-1" 
+                data-testid="link-analytics"
+              >
+                Analytics
+              </Link>
               <Link 
                 href="/help" 
                 className="text-xs sm:text-base text-gray-600 hover:text-purple-primary transition-colors px-1 py-1" 

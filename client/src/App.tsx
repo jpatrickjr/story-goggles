@@ -13,6 +13,7 @@ import FrameworkDetail from "@/pages/FrameworkDetail";
 import Glossary from "@/pages/Glossary";
 import Playbooks from "@/pages/Playbooks";
 import Quizzes from "@/pages/Quizzes";
+import Analytics from "@/pages/Analytics";
 import NotFound from "@/pages/not-found";
 
 function Router() {
@@ -28,6 +29,7 @@ function Router() {
       <Route path="/help/glossary" component={Glossary} />
       <Route path="/help/playbooks" component={Playbooks} />
       <Route path="/help/quizzes" component={Quizzes} />
+      <Route path="/analytics" component={Analytics} />
       <Route component={NotFound} />
     </Switch>
   );
