@@ -6,10 +6,11 @@ import ArticleAnalyzer from "@/components/article-analyzer";
 import SocialAnalyzer from "@/components/social-analyzer";
 import { TrendingAnalyzer } from "@/components/trending-analyzer";
 import URLExpander from "@/components/url-expander";
+import BooleanBuddy from "@/components/boolean-buddy";
 import { Button } from "@/components/ui/button";
 
 export default function Home() {
-  const [activeTab, setActiveTab] = useState<'article' | 'social' | 'trending' | 'url-expander'>('article');
+  const [activeTab, setActiveTab] = useState<'article' | 'social' | 'trending' | 'url-expander' | 'boolean-buddy'>('article');
 
   // Fetch usage counters
   const { data: counters } = useQuery<{ article: number; social: number; trending: number }>({
@@ -123,6 +124,19 @@ export default function Home() {
                 <span className="hidden sm:inline">🔗 URL Expander</span>
                 <span className="sm:hidden">🔗 URL</span>
               </Button>
+              <Button
+                variant="ghost"
+                className={`flex-1 sm:flex-none py-3 sm:py-4 px-2 sm:px-4 border-b-2 font-medium text-xs sm:text-sm ml-4 sm:ml-8 ${
+                  activeTab === 'boolean-buddy'
+                    ? 'border-purple-primary text-purple-primary'
+                    : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
+                }`}
+                onClick={() => setActiveTab('boolean-buddy')}
+                data-testid="tab-boolean-buddy"
+              >
+                <span className="hidden sm:inline">🔍 Boolean Buddy</span>
+                <span className="sm:hidden">🔍 Boolean</span>
+              </Button>
             </nav>
           </div>
         </div>
@@ -130,7 +144,7 @@ export default function Home() {
         {/* Usage Stats */}
         <div className="mb-4 sm:mb-6 text-center" data-testid="usage-stats">
           <p className="text-xs sm:text-sm text-gray-600 px-2">
-            {activeTab !== 'url-expander' ? (
+            {activeTab === 'article' || activeTab === 'social' || activeTab === 'trending' ? (
               <>
                 <span className="font-semibold text-purple-primary" data-testid="counter-display">
                   {activeTab === 'article' ? (counters?.article || 0) : 
@@ -143,8 +157,10 @@ export default function Home() {
                   'Trending Article Analyzer'
                 }
               </>
-            ) : (
+            ) : activeTab === 'url-expander' ? (
               'Expand short links and discover original URLs with metadata for transparency and research'
+            ) : (
+              'Create powerful boolean search queries for Google, Twitter, LinkedIn, and other platforms'
             )}
           </p>
         </div>
@@ -153,7 +169,8 @@ export default function Home() {
         {activeTab === 'article' ? <ArticleAnalyzer /> : 
          activeTab === 'social' ? <SocialAnalyzer /> : 
          activeTab === 'trending' ? <TrendingAnalyzer /> :
-         <URLExpander />}
+         activeTab === 'url-expander' ? <URLExpander /> :
+         <BooleanBuddy />}
       </main>
 
       {/* Footer */}
