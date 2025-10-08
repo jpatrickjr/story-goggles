@@ -1,6 +1,6 @@
 # Overview
 
-StoryGoggles is a public-facing social listening analysis tool designed for communication, marketing, and product analysts. The application provides two main analysis modules: an Article Analyzer that processes news articles for keyword relevance and a Social Post Snapshot Tool that analyzes social media content. The tool operates without login requirements and tracks usage through page-specific counters.
+StoryGoggles is a public-facing social listening analysis tool designed for communication, marketing, and product analysts. The application provides multiple analysis and utility tools: an Article Analyzer that processes news articles for keyword relevance, a Social Post Snapshot Tool that analyzes social media content, a Trending Article Analyzer for sentiment analysis, a URL Expander for link transparency, and a Boolean Buddy for building platform-specific search queries. The tool operates without login requirements and tracks usage through page-specific counters.
 
 The application is built as a full-stack TypeScript project with a React frontend and Express.js backend, utilizing modern web technologies including Drizzle ORM for database operations, shadcn/ui components for the interface, and OpenAI for AI-powered content analysis.
 
@@ -52,7 +52,7 @@ The application operates as a **public tool without authentication requirements*
 - Open access to all analysis features
 
 ## Analysis Workflow
-The system processes two types of content through distinct workflows:
+The system provides multiple tools with distinct workflows:
 
 **Article Analysis**:
 1. URL validation and content scraping
@@ -67,6 +67,15 @@ The system processes two types of content through distinct workflows:
 3. Keyword matching with context detection
 4. Platform identification and source linking
 5. Result formatting and storage
+
+**Boolean Search Builder (Boolean Buddy)**:
+1. User selects target platform (Google, Twitter/X, LinkedIn, Generic)
+2. User creates keyword groups with operator selection (AND, OR, NOT)
+3. System generates platform-specific boolean syntax:
+   - Google/Twitter: Implicit AND (spaces), OR (uppercase), NOT (minus prefix)
+   - LinkedIn: Explicit AND, OR (uppercase), NOT (word prefix with AND joiner)
+4. Copy-to-clipboard functionality for easy query usage
+5. Platform-specific tips and syntax guidance displayed
 
 # External Dependencies
 
