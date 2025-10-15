@@ -98,14 +98,15 @@ export class AnalysisService {
         const trimmedTerm = term.trim();
         if (trimmedTerm) {
           const { mentions, snippets } = findMentions(trimmedTerm, articleContent);
-          if (mentions > 0) {
-            const highlightedSnippets = snippets.map(snippet => highlightTerm(trimmedTerm, snippet));
-            breakouts.push({
-              term: trimmedTerm,
-              mentions,
-              snippets: highlightedSnippets,
-            });
-          }
+          // Include ALL special terms, even those with 0 mentions, so users know they were checked
+          const highlightedSnippets = mentions > 0 
+            ? snippets.map(snippet => highlightTerm(trimmedTerm, snippet))
+            : [];
+          breakouts.push({
+            term: trimmedTerm,
+            mentions,
+            snippets: highlightedSnippets,
+          });
         }
       }
       if (breakouts.length > 0) {

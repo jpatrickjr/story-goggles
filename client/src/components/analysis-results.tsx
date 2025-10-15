@@ -321,14 +321,30 @@ export default function AnalysisResults({ result, loading, onExport }: AnalysisR
 
         {/* Special Breakout Panels */}
         {result.specialBreakouts && result.specialBreakouts.map((breakout, breakoutIndex) => (
-          <div key={breakoutIndex} className="bg-purple-50 border border-purple-200 rounded-xl p-4" data-testid={`special-breakout-panel-${breakoutIndex}`}>
-            <h4 className="text-sm font-semibold text-purple-800 mb-3 flex items-center gap-2">
-              🎯 Special Breakout: "{breakout.term}"
+          <div 
+            key={breakoutIndex} 
+            className={breakout.mentions > 0 
+              ? "bg-purple-50 border border-purple-200 rounded-xl p-4" 
+              : "bg-gray-50 border border-gray-200 rounded-xl p-4"
+            } 
+            data-testid={`special-breakout-panel-${breakoutIndex}`}
+          >
+            <h4 className={`text-sm font-semibold mb-3 flex items-center gap-2 ${
+              breakout.mentions > 0 ? "text-purple-800" : "text-gray-600"
+            }`}>
+              {breakout.mentions > 0 ? "🎯" : "⚪"} Special Breakout: "{breakout.term}"
             </h4>
             
             <div className="mb-3">
-              <div className="text-sm font-medium text-purple-700">
+              <div className={`text-sm font-medium ${
+                breakout.mentions > 0 ? "text-purple-700" : "text-gray-600"
+              }`}>
                 Total Mentions: {breakout.mentions}
+                {breakout.mentions === 0 && (
+                  <span className="ml-2 text-xs italic text-gray-500">
+                    (not found in article)
+                  </span>
+                )}
               </div>
             </div>
             
