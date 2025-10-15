@@ -59,7 +59,12 @@ The system provides multiple tools with distinct workflows:
 2. Keyword matching against article text, headings, and metadata
 3. AI-powered relevance analysis for each keyword match
 4. Generation of summary and breakout box recommendations
-5. Usage counter incrementation and result storage
+5. **Special Keyword Breakout** (optional): User-defined terms tracked separately with:
+   - Mention counting and snippet extraction
+   - All terms displayed in results (even if 0 mentions)
+   - Visual distinction: purple panels for found terms, gray for unfound terms
+   - Clear "(not found in article)" messaging for 0-mention terms
+6. Usage counter incrementation and result storage
 
 **Social Media Analysis**:
 1. Content extraction from URLs or uploaded images
