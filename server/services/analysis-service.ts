@@ -7,14 +7,19 @@ import { storage } from "../storage";
 function findMentions(term: string, text: string): { mentions: number; snippets: string[] } {
   if (!term || !text) return { mentions: 0, snippets: [] };
   
-  const pattern = new RegExp(`\\b${term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`, 'gi');
+  // Escape special regex characters and replace spaces with flexible whitespace pattern
+  const escapedTerm = term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/\s+/g, '\\s+');
+  const pattern = new RegExp(`\\b${escapedTerm}\\b`, 'gi');
   const mentions = (text.match(pattern) || []).length;
   
   // Split into sentences
   const sentences = text.split(/(?<=[\.\!\?])\s+/).filter(s => s.trim().length > 0);
   
-  // Find sentences containing the term
-  let matchingSentences = sentences.filter(sentence => pattern.test(sentence));
+  // Find sentences containing the term (reset regex lastIndex for filter)
+  let matchingSentences = sentences.filter(sentence => {
+    const testPattern = new RegExp(`\\b${escapedTerm}\\b`, 'gi');
+    return testPattern.test(sentence);
+  });
   
   // Limit to 6 snippets and truncate long ones
   const snippets = matchingSentences.slice(0, 6).map(sentence => {
@@ -27,7 +32,9 @@ function findMentions(term: string, text: string): { mentions: number; snippets:
 
 function highlightTerm(term: string, text: string): string {
   if (!term || !text) return text;
-  const pattern = new RegExp(`\\b(${term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')})\\b`, 'gi');
+  // Escape special regex characters and replace spaces with flexible whitespace pattern
+  const escapedTerm = term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/\s+/g, '\\s+');
+  const pattern = new RegExp(`\\b(${escapedTerm})\\b`, 'gi');
   return text.replace(pattern, '<mark>$1</mark>');
 }
 
