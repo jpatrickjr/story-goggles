@@ -1,4 +1,4 @@
-import { Download, ExternalLink, Star, Copy, Check, FileText, Shield, AlertCircle, MapPin, Globe, Calendar } from "lucide-react";
+import { Download, ExternalLink, Star, Copy, Check, FileText, Shield, AlertCircle, MapPin, Globe, Calendar, Building2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { useState } from "react";
@@ -123,31 +123,6 @@ export default function AnalysisResults({ result, loading, onExport }: AnalysisR
                     <Copy className="w-3 h-3 text-purple-primary hover:text-purple-600" />
                   )}
                 </Button>
-                
-                {/* Publisher Scope & Location */}
-                {result.metadata.publisherScope && (
-                  <div className="flex items-center gap-1 ml-2" data-testid="publisher-info">
-                    {result.metadata.publisherScope === 'international' ? (
-                      <Globe className="w-3 h-3 text-blue-600" />
-                    ) : (
-                      <MapPin className="w-3 h-3 text-green-600" />
-                    )}
-                    <span className={`text-xs px-2 py-0.5 rounded-full font-medium ${
-                      result.metadata.publisherScope === 'international' ? 'bg-blue-100 text-blue-700' :
-                      result.metadata.publisherScope === 'national' ? 'bg-purple-100 text-purple-700' :
-                      result.metadata.publisherScope === 'regional' ? 'bg-green-100 text-green-700' :
-                      result.metadata.publisherScope === 'state' ? 'bg-yellow-100 text-yellow-700' :
-                      'bg-orange-100 text-orange-700'
-                    }`} data-testid="publisher-scope">
-                      {result.metadata.publisherScope.charAt(0).toUpperCase() + result.metadata.publisherScope.slice(1)}
-                    </span>
-                    {result.metadata.publisherLocation && (
-                      <span className="text-xs text-gray-500" data-testid="publisher-location">
-                        {result.metadata.publisherLocation}
-                      </span>
-                    )}
-                  </div>
-                )}
               </div>
             )}
             {result.metadata.headline && (
@@ -179,6 +154,38 @@ export default function AnalysisResults({ result, loading, onExport }: AnalysisR
               </div>
             )}
           </div>
+
+          {/* Publication Headquarters - prominent display */}
+          {result.metadata.publisherLocation && (
+            <div className="mb-4 p-4 bg-gradient-to-r from-purple-50 to-blue-50 border border-purple-200 rounded-lg" data-testid="headquarters-section">
+              <div className="flex items-center gap-3">
+                <div className="flex-shrink-0">
+                  <div className="w-10 h-10 rounded-lg bg-purple-100 flex items-center justify-center">
+                    <Building2 className="w-5 h-5 text-purple-600" />
+                  </div>
+                </div>
+                <div className="flex-1">
+                  <div className="text-xs font-medium text-gray-600 uppercase tracking-wide mb-1">
+                    Publication Headquarters
+                  </div>
+                  <div className="text-base font-semibold text-gray-900 flex items-center gap-2" data-testid="headquarters-location">
+                    {result.metadata.publisherLocation}
+                    {result.metadata.publisherScope && (
+                      <span className={`text-xs px-2 py-0.5 rounded-full font-medium ${
+                        result.metadata.publisherScope === 'international' ? 'bg-blue-100 text-blue-700' :
+                        result.metadata.publisherScope === 'national' ? 'bg-purple-100 text-purple-700' :
+                        result.metadata.publisherScope === 'regional' ? 'bg-green-100 text-green-700' :
+                        result.metadata.publisherScope === 'state' ? 'bg-yellow-100 text-yellow-700' :
+                        'bg-orange-100 text-orange-700'
+                      }`} data-testid="headquarters-scope">
+                        {result.metadata.publisherScope.charAt(0).toUpperCase() + result.metadata.publisherScope.slice(1)}
+                      </span>
+                    )}
+                  </div>
+                </div>
+              </div>
+            </div>
+          )}
 
           {/* Title Validation - only show for URL-based analysis */}
           {result.titleValidation && result.sourceUrl && (

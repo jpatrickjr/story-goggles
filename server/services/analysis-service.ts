@@ -1,6 +1,8 @@
 import type { AnalysisResult, KeywordMatch } from "@shared/schema";
 import { openAIService } from "./openai-service";
 import { scraperService } from "./scraper-service";
+import { aboutScraperService } from "./about-scraper-service";
+import { PublisherClassifier } from "./publisher-classifier";
 import { storage } from "../storage";
 
 // Helper functions for Special Breakout
@@ -61,12 +63,28 @@ export class AnalysisService {
       // URL-based analysis
       const article = await scraperService.scrapeArticle(url);
       articleContent = article.content;
+      
+      // Try to get headquarters from About page
+      const headquartersInfo = await aboutScraperService.getPublicationHeadquarters(url);
+      
+      // Use About page location ONLY if:
+      // 1. Location is non-null (AI found something)
+      // 2. Confidence is HIGH (don't overwrite classifier data with medium/low guesses)
+      // Otherwise, preserve the classifier's publisherLocation data
+      const publisherLocation = (
+        headquartersInfo.location !== null && 
+        headquartersInfo.location !== undefined &&
+        headquartersInfo.confidence === 'high'
+      ) 
+        ? headquartersInfo.location 
+        : article.publisherLocation; // Fallback to classifier data (includes medium/low AI results)
+      
       metadata = {
         source: article.source,
         headline: article.headline,
         date: article.date || undefined,
         publisherScope: article.publisherScope,
-        publisherLocation: article.publisherLocation,
+        publisherLocation: publisherLocation,
       };
       // Create preview from first 500 characters of content
       articlePreview = article.content.substring(0, 500).trim() + (article.content.length > 500 ? '...' : '');
@@ -76,10 +94,34 @@ export class AnalysisService {
     } else if (manualContent) {
       // Manual content analysis
       articleContent = manualContent.content;
+      
+      // Try to classify publisher based on source name for manual input
+      // This won't scrape About pages but will use known publisher database
+      // Normalize source to clean domain format, handling annotations and punctuation
+      let sourceDomain = manualContent.source.toLowerCase().trim();
+      
+      // Try to extract hostname from URL-like patterns
+      const urlMatch = sourceDomain.match(/([a-z0-9-]+\.[a-z]{2,})/i);
+      if (urlMatch) {
+        // Found domain pattern like "wsj.com" in "WSJ.com (Dow Jones)"
+        sourceDomain = urlMatch[1];
+      } else if (!sourceDomain.includes('.')) {
+        // No dot found - convert name to domain (e.g., "Reuters" → "reuters.com")
+        // Clean: remove spaces and special chars, but preserve hyphens
+        sourceDomain = sourceDomain
+          .replace(/\s+/g, '')
+          .replace(/[^a-z0-9-]/g, '') + '.com';
+      }
+      // If it has a dot but no match (edge case), leave it as-is for classifier
+      
+      const publisherInfo = PublisherClassifier.classifyPublisher(sourceDomain, manualContent.source);
+      
       metadata = {
         source: manualContent.source,
         headline: manualContent.headline,
         date: manualContent.date || undefined,
+        publisherScope: publisherInfo?.scope,
+        publisherLocation: publisherInfo?.location,
       };
       // Don't include preview or validation for manual content since user already has it
       articlePreview = undefined;

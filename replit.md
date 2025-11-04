@@ -34,7 +34,9 @@ The backend implements a **RESTful API** using Express.js with TypeScript:
 Key services include:
 - **Analysis Service**: Orchestrates article and social media analysis workflows
 - **Scraper Service**: Handles web scraping for article content extraction
+- **About Scraper Service**: Scrapes publication About Us/company pages to extract headquarters location using AI
 - **OpenAI Service**: Manages AI-powered text analysis and keyword relevance detection
+- **Publisher Classifier**: Maintains database of known publishers with geographic scope and location
 
 ## Data Storage Solutions
 The application uses **PostgreSQL** as the primary database with Drizzle ORM for type-safe database operations:
@@ -56,15 +58,21 @@ The system provides multiple tools with distinct workflows:
 
 **Article Analysis**:
 1. URL validation and content scraping
-2. Keyword matching against article text, headings, and metadata
-3. AI-powered relevance analysis for each keyword match
-4. Generation of summary and breakout box recommendations
-5. **Special Keyword Breakout** (optional): User-defined terms tracked separately with:
+2. **Publication Headquarters Extraction** (URL-based only):
+   - Scrapes publication's About Us/company info pages
+   - AI extracts headquarters location from page content
+   - Falls back to PublisherClassifier database for known publishers
+   - For manual input: uses PublisherClassifier only (no About page scraping)
+3. Keyword matching against article text, headings, and metadata
+4. AI-powered relevance analysis for each keyword match
+5. Generation of summary and breakout box recommendations
+6. **Special Keyword Breakout** (optional): User-defined terms tracked separately with:
    - Mention counting and snippet extraction
+   - Multi-word phrase detection via regex with flexible whitespace matching
    - All terms displayed in results (even if 0 mentions)
    - Visual distinction: purple panels for found terms, gray for unfound terms
    - Clear "(not found in article)" messaging for 0-mention terms
-6. Usage counter incrementation and result storage
+7. Usage counter incrementation and result storage
 
 **Social Media Analysis**:
 1. Content extraction from URLs or uploaded images

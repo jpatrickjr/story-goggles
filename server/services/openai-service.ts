@@ -144,6 +144,25 @@ Respond with JSON in this exact format:
     }
   }
 
+  async chatCompletion(prompt: string, options?: {
+    temperature?: number;
+    responseFormat?: 'json' | 'text';
+  }): Promise<string> {
+    try {
+      const response = await openai.chat.completions.create({
+        model: "gpt-4o",
+        messages: [{ role: 'user', content: prompt }],
+        temperature: options?.temperature ?? 0.7,
+        ...(options?.responseFormat === 'json' ? { response_format: { type: "json_object" } } : {}),
+      });
+
+      return response.choices[0].message.content || "";
+    } catch (error) {
+      console.error("OpenAI chat completion error:", error);
+      throw new Error("Failed to complete chat request");
+    }
+  }
+
   async identifyBreakoutBoxes(text: string, keywordMatches: Array<{
     keyword: string;
     mentions: number;
