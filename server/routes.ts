@@ -161,6 +161,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.post("/api/analyze/social", async (req, res) => {
     try {
       const validatedData = analyzeSocialSchema.parse(req.body);
+
+      if (validatedData.imageBase64) {
+        const maxBase64Length = 14 * 1024 * 1024;
+        if (validatedData.imageBase64.length > maxBase64Length) {
+          return res.status(400).json({ error: "Image too large. Please upload an image under 10MB." });
+        }
+      }
+
       const result = await analysisService.analyzeSocialPost(
         validatedData.url,
         validatedData.imageBase64,
@@ -175,9 +183,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
           details: error.errors 
         });
       } else {
-        res.status(500).json({ 
-          error: error instanceof Error ? error.message : "Failed to analyze social post"
-        });
+        const message = error instanceof Error ? error.message : "Failed to analyze social post";
+        const isScrapeError = message.includes('Failed to scrape') || message.includes('Unable to extract');
+        res.status(isScrapeError ? 422 : 500).json({ error: message });
       }
     }
   });

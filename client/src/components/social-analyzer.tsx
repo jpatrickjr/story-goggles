@@ -41,6 +41,9 @@ export default function SocialAnalyzer() {
     },
   });
 
+  const MAX_FILE_SIZE_MB = 10;
+  const MAX_FILE_SIZE_BYTES = MAX_FILE_SIZE_MB * 1024 * 1024;
+
   const handleFileUpload = (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
     if (file) {
@@ -48,6 +51,14 @@ export default function SocialAnalyzer() {
         toast({
           title: "Invalid file type",
           description: "Please upload an image file (PNG, JPG, JPEG).",
+          variant: "destructive",
+        });
+        return;
+      }
+      if (file.size > MAX_FILE_SIZE_BYTES) {
+        toast({
+          title: "File too large",
+          description: `Please upload an image under ${MAX_FILE_SIZE_MB}MB.`,
           variant: "destructive",
         });
         return;

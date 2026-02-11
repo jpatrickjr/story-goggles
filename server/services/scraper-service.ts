@@ -203,7 +203,16 @@ export class ScraperService {
       }
 
       if (!content || content.trim().length === 0) {
-        throw new Error('Unable to extract content from the social media post');
+        if (ogDescription) {
+          content = ogDescription;
+        } else {
+          const pageTitle = document.querySelector('title')?.textContent?.trim();
+          if (pageTitle) {
+            content = pageTitle;
+          } else {
+            throw new Error('Unable to extract content from the social media post. Try using the screenshot upload option instead.');
+          }
+        }
       }
 
       return {
@@ -217,7 +226,7 @@ export class ScraperService {
 
     } catch (error) {
       console.error('Social post scraping error:', error);
-      throw new Error(`Failed to scrape social post: ${error instanceof Error ? error.message : 'Unknown error'}`);
+      throw new Error(`Failed to scrape social post: ${error instanceof Error ? error.message : 'Unknown error'}. Try using the screenshot upload option instead.`);
     }
   }
 
