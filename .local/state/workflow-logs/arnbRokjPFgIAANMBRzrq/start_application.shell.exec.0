@@ -1,0 +1,18 @@
+[1G[0K⠙[1G[0K
+> rest-express@1.0.0 dev
+> NODE_ENV=development tsx server/index.ts
+
+[1G[0K⠙[1G[0K10:07:26 AM [express] serving on port 5000
+Database not available, using in-memory storage
+[Trending Service] Started on port 8001
+[Trending Service Error] [nltk_data] Downloading package vader_lexicon to
+[nltk_data]     /home/runner/nltk_data...
+[Trending Service Error] 
+
+[Trending Service Error] INFO:     Started server process [204]
+
+[Trending Service Error] INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+
+[Trending Service Error] INFO:     Uvicorn running on http://0.0.0.0:8001 (Press CTRL+C to quit)
+

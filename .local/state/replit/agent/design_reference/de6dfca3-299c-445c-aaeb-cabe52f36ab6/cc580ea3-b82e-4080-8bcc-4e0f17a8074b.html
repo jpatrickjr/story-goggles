@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>StoryGoggles - Social Listening Analysis Tool</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        'calibri': ['Calibri', 'system-ui', 'sans-serif'],
+                    },
+                    colors: {
+                        'purple-primary': '#7E3FF2',
+                        'lavender-accent': '#D1C4E9',
+                        'mist-gray': '#F5F5F7',
+                        'charcoal': '#1D1D1F',
+                    }
+                }
+            }
+        };
+    </script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+        
+        .font-calibri {
+            font-family: 'Calibri', 'Inter', system-ui, sans-serif;
+        }
+        
+        .gradient-purple {
+            background: linear-gradient(135deg, #7E3FF2 0%, #A855F7 100%);
+        }
+        
+        .shadow-purple {
+            box-shadow: 0 4px 14px 0 rgba(126, 63, 242, 0.15);
+        }
+        
+        .border-purple-focus {
+            border-color: #7E3FF2;
+            box-shadow: 0 0 0 3px rgba(126, 63, 242, 0.1);
+        }
+        
+        .drag-drop-active {
+            border-color: #7E3FF2;
+            background-color: rgba(126, 63, 242, 0.05);
+        }
+    </style>
+</head>
+<body class="bg-white font-calibri">
+    <!-- Header -->
+    <header class="bg-white border-b border-gray-100 sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16">
+                <div class="flex items-center space-x-3">
+                    <div class="w-10 h-10 gradient-purple rounded-xl flex items-center justify-center">
+                        <i class="fas fa-eye text-white text-lg"></i>
+                    </div>
+                    <h1 class="text-2xl font-bold text-charcoal">StoryGoggles</h1>
+                </div>
+                <nav class="flex space-x-8">
+                    <a href="#" class="text-gray-600 hover:text-purple-primary transition-colors">Help</a>
+                    <a href="#" class="text-gray-600 hover:text-purple-primary transition-colors">About</a>
+                </nav>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <!-- Tool Tabs -->
+        <div class="mb-8">
+            <div class="border-b border-gray-200">
+                <nav class="-mb-px flex space-x-8">
+                    <button id="tab-article" class="tab-button active py-4 px-1 border-b-2 border-purple-primary font-medium text-sm text-purple-primary">
+                        <i class="fas fa-newspaper mr-2"></i>
+                        Article Analyzer
+                        <span class="ml-2 bg-purple-primary text-white text-xs px-2 py-1 rounded-full" data-bind="articleCounter">1,247</span>
+                    </button>
+                    <button id="tab-social" class="tab-button py-4 px-1 border-b-2 border-transparent font-medium text-sm text-gray-500 hover:text-gray-700 hover:border-gray-300">
+                        <i class="fas fa-camera mr-2"></i>
+                        Social Post Snapshot
+                        <span class="ml-2 bg-gray-400 text-white text-xs px-2 py-1 rounded-full" data-bind="socialCounter">892</span>
+                    </button>
+                </nav>
+            </div>
+        </div>
+
+        <!-- Article Analyzer Tool -->
+        <div id="article-tool" class="tool-content">
+            <div class="grid lg:grid-cols-3 gap-8">
+                <!-- Input Section -->
+                <div class="lg:col-span-2 space-y-6">
+                    <!-- Keywords Input -->
+                    <div class="bg-mist-gray rounded-2xl p-6">
+                        <h3 class="text-lg font-semibold text-charcoal mb-4">
+                            <i class="fas fa-tags text-purple-primary mr-2"></i>
+                            Keywords to Track
+                        </h3>
+                        <div class="space-y-3">
+                            <input type="text" placeholder="Enter keywords (e.g., Board of Governors, climate change)" 
+                                   class="w-full px-4 py-3 border border-gray-200 rounded-xl focus:border-purple-focus focus:ring-0 text-gray-900 placeholder-gray-500">
+                            <!-- @STATE: keywords:array = [] -->
+                            <div class="flex flex-wrap gap-2" data-mock="true">
+                                <span class="bg-lavender-accent text-purple-primary px-3 py-1 rounded-full text-sm">Board of Governors <i class="fas fa-times ml-1 cursor-pointer"></i></span>
+                                <span class="bg-lavender-accent text-purple-primary px-3 py-1 rounded-full text-sm">climate policy <i class="fas fa-times ml-1 cursor-pointer"></i></span>
+                                <span class="bg-lavender-accent text-purple-primary px-3 py-1 rounded-full text-sm">renewable energy <i class="fas fa-times ml-1 cursor-pointer"></i></span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Article URL Input -->
+                    <div class="bg-white rounded-2xl border border-gray-200 p-6 shadow-sm">
+                        <h3 class="text-lg font-semibold text-charcoal mb-4">
+                            <i class="fas fa-link text-purple-primary mr-2"></i>
+                            Article URL
+                        </h3>
+                        <div class="space-y-4">
+                            <input type="url" placeholder="Paste article URL here..." 
+                                   class="w-full px-4 py-4 border border-gray-200 rounded-xl focus:border-purple-focus focus:ring-0 text-gray-900 placeholder-gray-500 text-lg">
+                            <button class="w-full bg-purple-primary hover:bg-purple-600 text-white font-medium py-4 px-6 rounded-xl transition-colors shadow-purple" data-event="click:analyzeArticle">
+                                <i class="fas fa-search mr-2"></i>
+                                Analyze Article
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Optional SOP Upload -->
+                    <div class="bg-gray-50 rounded-2xl p-6 border border-gray-200">
+                        <h4 class="text-md font-medium text-gray-700 mb-3">
+                            <i class="fas fa-file-upload text-gray-500 mr-2"></i>
+                            Optional: Upload Report Template/SOP
+                        </h4>
+                        <div class="border-2 border-dashed border-gray-300 rounded-xl p-4 text-center hover:border-purple-primary hover:bg-purple-50 transition-colors cursor-pointer">
+                            <i class="fas fa-cloud-upload-alt text-gray-400 text-2xl mb-2"></i>
+                            <p class="text-gray-600 text-sm">Drop files here or click to browse</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Results Section -->
+                <div class="lg:col-span-1">
+                    <div class="sticky top-24">
+                        <div class="bg-white rounded-2xl border border-gray-200 p-6 shadow-sm">
+                            <h3 class="text-lg font-semibold text-charcoal mb-4">
+                                <i class="fas fa-chart-line text-purple-primary mr-2"></i>
+                                Analysis Results
+                            </h3>
+                            <!-- @STATE: analysisResults:object = null -->
+                            <div class="space-y-4" data-mock="true">
+                                <!-- Result Card -->
+                                <div class="border border-gray-100 rounded-xl p-4">
+                                    <div class="text-sm font-medium text-charcoal mb-1" data-bind="article.source">Reuters</div>
+                                    <div class="text-sm italic text-gray-700 mb-2" data-bind="article.headline">Federal Reserve Considers New Climate Risk Guidelines</div>
+                                    <div class="text-xs text-gray-500 mb-3" data-bind="article.date">March 15, 2024</div>
+                                    
+                                    <!-- Keyword Matches -->
+                                    <div class="space-y-2">
+                                        <div class="bg-purple-50 border border-purple-200 rounded-lg p-3" data-bind="keywordMatch">
+                                            <div class="text-xs font-medium text-purple-primary mb-1">BOARD OF GOVERNORS</div>
+                                            <p class="text-xs text-gray-600" data-bind="relevancySummary">The Board of Governors announced new guidelines requiring banks to assess climate-related financial risks.</p>
+                                        </div>
+                                        <div class="bg-green-50 border border-green-200 rounded-lg p-3">
+                                            <div class="text-xs font-medium text-green-600 mb-1">CLIMATE POLICY</div>
+                                            <p class="text-xs text-gray-600">New climate policy framework addresses systemic risks in the banking sector.</p>
+                                        </div>
+                                    </div>
+
+                                    <!-- Export Options -->
+                                    <div class="mt-4 pt-4 border-t border-gray-100">
+                                        <button class="w-full bg-gray-100 hover:bg-gray-200 text-gray-700 font-medium py-2 px-4 rounded-lg transition-colors text-sm" data-event="click:exportReport">
+                                            <i class="fas fa-download mr-2"></i>
+                                            Export Report
+                                        </button>
+                                    </div>
+                                </div>
+
+                                <!-- Breakout Box Feature -->
+                                <div class="bg-yellow-50 border border-yellow-200 rounded-xl p-4">
+                                    <h4 class="text-sm font-medium text-yellow-800 mb-2">
+                                        <i class="fas fa-star mr-1"></i>
+                                        Breakout Box: Board of Governors
+                                    </h4>
+                                    <p class="text-xs text-yellow-700">Key regulatory body mentioned 3 times. Central theme in policy discussions.</p>
+                                </div>
+                            </div>
+
+                            <!-- Empty State -->
+                            <div class="text-center text-gray-400 py-8" id="empty-state">
+                                <i class="fas fa-search text-4xl mb-4"></i>
+                                <p class="text-sm">Enter an article URL to begin analysis</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Social Post Snapshot Tool -->
+        <div id="social-tool" class="tool-content hidden">
+            <div class="grid lg:grid-cols-3 gap-8">
+                <!-- Input Section -->
+                <div class="lg:col-span-2 space-y-6">
+                    <!-- Keywords (Same as Article Tool) -->
+                    <div class="bg-mist-gray rounded-2xl p-6">
+                        <h3 class="text-lg font-semibold text-charcoal mb-4">
+                            <i class="fas fa-tags text-purple-primary mr-2"></i>
+                            Keywords to Track
+                        </h3>
+                        <div class="space-y-3">
+                            <input type="text" placeholder="Enter keywords to track in social posts..." 
+                                   class="w-full px-4 py-3 border border-gray-200 rounded-xl focus:border-purple-focus focus:ring-0 text-gray-900 placeholder-gray-500">
+                            <div class="flex flex-wrap gap-2" data-mock="true">
+                                <span class="bg-lavender-accent text-purple-primary px-3 py-1 rounded-full text-sm">sustainability <i class="fas fa-times ml-1 cursor-pointer"></i></span>
+                                <span class="bg-lavender-accent text-purple-primary px-3 py-1 rounded-full text-sm">ESG <i class="fas fa-times ml-1 cursor-pointer"></i></span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Social Post Input Options -->
+                    <div class="bg-white rounded-2xl border border-gray-200 p-6 shadow-sm">
+                        <h3 class="text-lg font-semibold text-charcoal mb-4">
+                            <i class="fas fa-share-alt text-purple-primary mr-2"></i>
+                            Social Post Input
+                        </h3>
+                        
+                        <!-- Tab switcher for URL vs Upload -->
+                        <div class="flex bg-gray-100 rounded-lg p-1 mb-4">
+                            <button class="flex-1 py-2 px-4 bg-white text-gray-900 rounded-md shadow-sm font-medium text-sm">Post URL</button>
+                            <button class="flex-1 py-2 px-4 text-gray-600 font-medium text-sm hover:text-gray-900">Screenshot Upload</button>
+                        </div>
+
+                        <!-- URL Input -->
+                        <div class="space-y-4">
+                            <input type="url" placeholder="Paste social media post URL..." 
+                                   class="w-full px-4 py-4 border border-gray-200 rounded-xl focus:border-purple-focus focus:ring-0 text-gray-900 placeholder-gray-500 text-lg">
+                            <p class="text-xs text-gray-500">Supports X (Twitter), Facebook, LinkedIn, Instagram public posts</p>
+                        </div>
+
+                        <!-- Screenshot Upload (Hidden by default) -->
+                        <div class="hidden space-y-4">
+                            <div class="border-2 border-dashed border-gray-300 rounded-xl p-8 text-center hover:border-purple-primary hover:bg-purple-50 transition-colors cursor-pointer">
+                                <i class="fas fa-image text-gray-400 text-3xl mb-4"></i>
+                                <p class="text-gray-600 mb-2">Drop screenshot here or click to browse</p>
+                                <p class="text-xs text-gray-500">Supports PNG, JPG, JPEG files</p>
+                            </div>
+                        </div>
+
+                        <button class="w-full bg-purple-primary hover:bg-purple-600 text-white font-medium py-4 px-6 rounded-xl transition-colors shadow-purple mt-4" data-event="click:analyzeSocialPost">
+                            <i class="fas fa-search mr-2"></i>
+                            Analyze Social Post
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Results Section -->
+                <div class="lg:col-span-1">
+                    <div class="sticky top-24">
+                        <div class="bg-white rounded-2xl border border-gray-200 p-6 shadow-sm">
+                            <h3 class="text-lg font-semibold text-charcoal mb-4">
+                                <i class="fas fa-chart-bar text-purple-primary mr-2"></i>
+                                Post Analysis
+                            </h3>
+                            
+                            <!-- Sample Result -->
+                            <div class="space-y-4" data-mock="true">
+                                <div class="border border-gray-100 rounded-xl p-4">
+                                    <div class="flex items-center justify-between mb-3">
+                                        <div class="flex items-center space-x-2">
+                                            <i class="fab fa-twitter text-blue-400"></i>
+                                            <span class="text-sm font-medium text-gray-700">X (Twitter)</span>
+                                        </div>
+                                        <span class="text-xs text-gray-500">2h ago</span>
+                                    </div>
+                                    
+                                    <!-- 25-word Summary -->
+                                    <div class="bg-blue-50 border border-blue-200 rounded-lg p-3 mb-3">
+                                        <h4 class="text-xs font-medium text-blue-700 mb-1">SUMMARY (24 words)</h4>
+                                        <p class="text-sm text-gray-700" data-bind="postSummary">Company announces new sustainability initiative to reduce carbon footprint by 50% within next three years through renewable energy investments.</p>
+                                    </div>
+
+                                    <!-- Keyword Matches -->
+                                    <div class="space-y-2">
+                                        <div class="bg-green-50 border border-green-200 rounded-lg p-2">
+                                            <div class="text-xs font-medium text-green-600">✓ SUSTAINABILITY</div>
+                                        </div>
+                                        <div class="bg-red-50 border border-red-200 rounded-lg p-2">
+                                            <div class="text-xs font-medium text-red-600">✗ ESG</div>
+                                        </div>
+                                    </div>
+
+                                    <!-- Link to Original -->
+                                    <div class="mt-4 pt-4 border-t border-gray-100">
+                                        <a href="#" class="text-purple-primary hover:text-purple-600 text-sm font-medium" data-implementation="Link to original post">
+                                            <i class="fas fa-external-link-alt mr-1"></i>
+                                            View original post
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Empty State -->
+                            <div class="text-center text-gray-400 py-8 hidden" id="social-empty-state">
+                                <i class="fas fa-camera text-4xl mb-4"></i>
+                                <p class="text-sm">Upload screenshot or paste URL to analyze social post</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- SOP Helper Panel (Hidden by default) -->
+        <div id="sop-helper" class="hidden fixed right-4 top-20 w-80 bg-white border border-gray-200 rounded-2xl shadow-xl z-40 p-6">
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="text-lg font-semibold text-charcoal">
+                    <i class="fas fa-info-circle text-purple-primary mr-2"></i>
+                    SOP Guidelines
+                </h3>
+                <button class="text-gray-400 hover:text-gray-600">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="space-y-3 text-sm text-gray-600">
+                <p><strong>Report Structure:</strong></p>
+                <ul class="list-disc list-inside space-y-1 text-xs">
+                    <li>Media Source (Bold)</li>
+                    <li>Headline (Italic)</li>
+                    <li>Publication Date</li>
+                    <li>Keyword Relevance Summary</li>
+                </ul>
+                <p><strong>Format:</strong> Calibri, 11pt font</p>
+                <p><strong>Breakout boxes</strong> for key terms when mentioned 3+ times</p>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-mist-gray border-t border-gray-100 mt-16">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center space-x-3">
+                    <div class="w-8 h-8 gradient-purple rounded-lg flex items-center justify-center">
+                        <i class="fas fa-eye text-white text-sm"></i>
+                    </div>
+                    <span class="text-charcoal font-medium">StoryGoggles</span>
+                </div>
+                <div class="text-sm text-gray-600">
+                    Free social listening analysis tool for communication professionals
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        (function() {
+            // Tab functionality
+            const tabButtons = document.querySelectorAll('.tab-button');
+            const toolContents = document.querySelectorAll('.tool-content');
+            
+            tabButtons.forEach(button => {
+                button.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    
+                    // Remove active class from all tabs
+                    tabButtons.forEach(tab => {
+                        tab.classList.remove('border-purple-primary', 'text-purple-primary');
+                        tab.classList.add('border-transparent', 'text-gray-500');
+                        const counter = tab.querySelector('span');
+                        counter.classList.remove('bg-purple-primary');
+                        counter.classList.add('bg-gray-400');
+                    });
+                    
+                    // Add active class to clicked tab
+                    this.classList.remove('border-transparent', 'text-gray-500');
+                    this.classList.add('border-purple-primary', 'text-purple-primary');
+                    const activeCounter = this.querySelector('span');
+                    activeCounter.classList.remove('bg-gray-400');
+                    activeCounter.classList.add('bg-purple-primary');
+                    
+                    // Hide all tool contents
+                    toolContents.forEach(content => {
+                        content.classList.add('hidden');
+                    });
+                    
+                    // Show corresponding tool content
+                    const targetId = this.id === 'tab-article' ? 'article-tool' : 'social-tool';
+                    document.getElementById(targetId).classList.remove('hidden');
+                });
+            });
+
+            // TODO: Implement file upload handling
+            // TODO: Implement URL validation and processing
+            // TODO: Implement API calls for article analysis
+            // TODO: Implement social media post processing
+            // TODO: Implement keyword management system
+            // TODO: Implement report generation and export functionality
+            // TODO: Implement usage counter tracking
+            // TODO: Implement drag and drop file upload
+            // TODO: Implement loading states and error handling
+        })();
+    </script>
+</body>
+</html>
