@@ -1,0 +1,35 @@
+{
+  "version": "1.0",
+  "source": "Sample Newsroom (fictional)",
+  "briefing_topic": "Harbor Parcel service changes",
+  "cases": [
+    {
+      "id": "SG-01",
+      "title": "Harbor Parcel tests Saturday delivery",
+      "article": "Harbor Parcel will test weekend delivery in two neighborhoods for four Saturdays starting in January. The company will review results before deciding whether to continue. It has not announced any expansion.",
+      "expected": {
+        "keyword_counts": {
+          "delivery": 1,
+          "weekend delivery": 1,
+          "service expansion": 0
+        },
+        "relevant": true,
+        "reason": "Harbor Parcel is testing a service change."
+      }
+    },
+    {
+      "id": "SG-02",
+      "title": "Harbor Parcel backs youth arts fair",
+      "article": "Harbor Parcel donated printing for a youth arts fair. The fair’s site lists a weekend delivery option for souvenir posters through a separate vendor. Harbor Parcel did not announce any changes to its parcel routes.",
+      "expected": {
+        "keyword_counts": {
+          "delivery": 1,
+          "weekend delivery": 1,
+          "service expansion": 0
+        },
+        "relevant": false,
+        "reason": "The delivery option belongs to a separate vendor. No route changes were announced by Harbor Parcel."
+      }
+    }
+  ]
+}
